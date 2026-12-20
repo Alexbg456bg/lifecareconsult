@@ -1,6 +1,8 @@
 import { Link } from 'react-router-dom'
 
+import { ServiceAreaMap } from '../components/ServiceAreaMap'
 import { contactDetails, featuredPests } from '../data/siteContent'
+import { optimizedImage } from '../utils/image'
 
 const trustBadges = ['Бърза реакция', 'За дом и бизнес', 'Безопасна обработка']
 
@@ -70,13 +72,40 @@ const homePests = featuredPests.slice(0, 5).map((pest) => ({
       }),
 }))
 
+const serviceIcons = [
+  // Дезинфекция — капка и искра
+  <svg key="d1" viewBox="0 0 48 48" aria-hidden="true">
+    <path d="M24 6c6 8 12 15 12 22a12 12 0 0 1-24 0c0-7 6-14 12-22Z" />
+    <path d="M19 30a5 5 0 0 0 5 5" />
+    <path d="M38 8v6M35 11h6" />
+  </svg>,
+  // Дезинсекция — насекомо в мерник
+  <svg key="d2" viewBox="0 0 48 48" aria-hidden="true">
+    <circle cx="24" cy="24" r="17" />
+    <path d="M24 3v6M24 39v6M3 24h6M39 24h6" />
+    <ellipse cx="24" cy="26" rx="5" ry="7" />
+    <path d="M21 19.5 18 15M27 19.5 30 15M19 24h-4M29 24h4M19 29l-3 2M29 29l3 2" />
+  </svg>,
+  // Дератизация — щит
+  <svg key="d3" viewBox="0 0 48 48" aria-hidden="true">
+    <path d="M24 5 9 11v11c0 9.5 6.3 17.4 15 21 8.7-3.6 15-11.5 15-21V11L24 5Z" />
+    <path d="m17 24 5 5 9-10" />
+  </svg>,
+]
+
 export function HomePage() {
   const phoneHref = `tel:${contactDetails.phone.replace(/\s+/g, '')}`
 
   return (
     <main className="page page-home">
-      <section className="home-hero reveal">
-        <div className="home-hero__copy">
+      <section className="home-hero">
+        <svg className="hero-arcs" viewBox="0 0 600 600" aria-hidden="true">
+          <path pathLength={1} className="hero-arc hero-arc--ink" d="M120 470A240 240 0 0 1 300 60" />
+          <path pathLength={1} className="hero-arc hero-arc--red" d="M300 60a240 240 0 0 1 120 440" />
+          <path pathLength={1} className="hero-arc hero-arc--thin" d="M80 380A230 230 0 0 0 470 470" />
+        </svg>
+
+        <div className="home-hero__copy reveal">
           <p className="eyebrow">ДДД услуги за домове и бизнеси</p>
           <h1>Професионална ДДД защита за домове и бизнеси</h1>
           <p className="lead">
@@ -85,6 +114,7 @@ export function HomePage() {
           <div className="button-row">
             <Link className="button button-primary" to="/kontakti">
               Заяви обработка
+              <span className="button__arrow" aria-hidden="true">→</span>
             </Link>
             <Link className="button button-secondary" to="/uslugi">
               Виж услугите
@@ -98,7 +128,15 @@ export function HomePage() {
         </div>
 
         <figure className="home-hero__visual reveal reveal-delay">
-          <img src="/about-hero-ddd.jpeg" alt="ДДД специалист със защитно оборудване при обработка на обект" />
+          <div className="home-hero__frame">
+            <img
+              src="/about-hero-ddd.jpeg"
+              alt="ДДД специалист със защитно оборудване при обработка на обект"
+              width="1536"
+              height="1024"
+              fetchPriority="high"
+            />
+          </div>
           <figcaption>
             <span>Професионална обработка</span>
             <strong>Безопасно. Прецизно. Навреме.</strong>
@@ -106,12 +144,22 @@ export function HomePage() {
         </figure>
       </section>
 
+      <div className="service-ticker" aria-hidden="true">
+        <div className="service-ticker__track">
+          {Array.from({ length: 4 }).flatMap((_, round) =>
+            mainServices.map((service) => (
+              <span key={`${round}-${service.title}`}>{service.title}</span>
+            )),
+          )}
+        </div>
+      </div>
+
       <section className="section reveal">
         <div className="section-heading">
           <p className="eyebrow">Защо да изберете нас?</p>
           <h2>Ясен подход, спокойна комуникация и надежден резултат.</h2>
         </div>
-        <div className="home-reasons-grid">
+        <div className="home-reasons-grid stagger">
           {reasons.map((reason) => (
             <article className="glass-card home-reason-card" key={reason.title}>
               <span>{reason.number}</span>
@@ -127,10 +175,13 @@ export function HomePage() {
           <p className="eyebrow">Основни услуги</p>
           <h2>Три основни решения.</h2>
         </div>
-        <div className="home-services-grid">
+        <div className="home-services-grid stagger">
           {mainServices.map((service, index) => (
             <article className="glass-card home-service-card" key={service.title}>
-              <span className="home-service-card__mark">0{index + 1}</span>
+              <div className="home-service-card__top">
+                <span className="home-service-card__icon">{serviceIcons[index]}</span>
+                <span className="home-service-card__mark">0{index + 1}</span>
+              </div>
               <h3>{service.title}</h3>
               <p>{service.text}</p>
             </article>
@@ -138,20 +189,20 @@ export function HomePage() {
         </div>
       </section>
 
-      <section className="section reveal">
+      <section className="section section--dark reveal">
         <div className="section-heading">
-          <p className="eyebrow">Как работим?</p>
+          <p className="eyebrow eyebrow--light">Как работим?</p>
           <h2>От първия разговор до превенцията след обработката.</h2>
         </div>
-        <div className="home-process">
+        <ol className="home-process stagger">
           {workSteps.map(([number, title, text]) => (
-            <article className="home-process__step" key={title}>
+            <li className="home-process__step" key={title}>
               <span>{number}</span>
               <h3>{title}</h3>
               <p>{text}</p>
-            </article>
+            </li>
           ))}
-        </div>
+        </ol>
       </section>
 
       <section className="section reveal">
@@ -159,11 +210,13 @@ export function HomePage() {
           <p className="eyebrow">Често срещани вредители</p>
           <h2>Модерен контрол без излишна драматичност.</h2>
         </div>
-        <div className="home-pest-grid">
+        <div className="home-pest-grid stagger">
           {homePests.map((pest) => (
             <article className="home-pest-card" key={pest.name}>
-              <img src={pest.image} alt={pest.alt} loading="lazy" />
-              <div>
+              <div className="home-pest-card__image">
+                <img src={optimizedImage(pest.image)} alt={pest.alt} loading="lazy" decoding="async" />
+              </div>
+              <div className="home-pest-card__body">
                 <h3>{pest.name}</h3>
                 <p>{pest.text}</p>
               </div>
@@ -172,17 +225,19 @@ export function HomePage() {
         </div>
       </section>
 
+      <ServiceAreaMap />
+
       <section className="home-cta reveal">
         <div>
-          <p className="eyebrow">Бърза консултация</p>
+          <p className="eyebrow eyebrow--light">Бърза консултация</p>
           <h2>Имате проблем с вредители?</h2>
           <p>Свържете се с нас за бърза консултация и професионална обработка.</p>
         </div>
         <div className="button-row">
-          <a className="button button-primary" href={phoneHref}>
+          <a className="button button-light" href={phoneHref}>
             Обади се сега
           </a>
-          <Link className="button button-secondary" to="/kontakti">
+          <Link className="button button-ghost" to="/kontakti">
             Изпрати запитване
           </Link>
         </div>

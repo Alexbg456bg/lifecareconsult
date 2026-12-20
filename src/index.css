@@ -1,43 +1,78 @@
+/* Основни токени. Цветовата идентичност на стария сайт е запазена:
+   червено #c80f0f, черно #111 и топъл светъл фон #f7f3ef. */
 :root {
-  --color-bg: #f7f3ef;
-  --color-surface: rgba(255, 255, 255, 0.78);
+  --red: #c80f0f;
+  --red-bright: #e3201f;
+  --red-deep: #8f0a0a;
+  --ink: #111;
+  --ink-2: #1b1918;
+  --ink-3: #2a2625;
+  --paper: #f7f3ef;
+  --paper-2: #efe8e2;
+  --white: #fff;
+
+  --color-bg: var(--paper);
+  --color-surface: rgba(255, 255, 255, 0.82);
   --color-text: #47413e;
   --color-text-strong: #141414;
   --color-text-muted: #6a615d;
-  --color-accent: #c91010;
+  --color-accent: var(--red);
+  --color-line: rgba(17, 17, 17, 0.1);
+  --color-on-dark: #f3ece7;
+  --color-on-dark-muted: #b9aea8;
+
+  --radius-sm: 0.9rem;
+  --radius: 1.4rem;
+  --radius-lg: 2rem;
   --shadow-soft: 0 24px 60px rgba(26, 18, 18, 0.08);
-  --font-body: 'Segoe UI', 'Trebuchet MS', sans-serif;
+  --shadow-lift: 0 30px 70px rgba(26, 18, 18, 0.16);
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+
+  --font-body: 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
   --font-heading: Georgia, 'Times New Roman', serif;
 
+  --gutter: clamp(1.15rem, 4vw, 4rem);
+  --content: 78rem;
+  --topbar-height: 5.25rem;
+
   font-family: var(--font-body);
-  line-height: 1.55;
-  font-weight: 500;
+  line-height: 1.6;
+  font-weight: 400;
   color: var(--color-text);
-  background:
-    radial-gradient(circle at top left, rgba(201, 15, 15, 0.08), transparent 28%),
-    radial-gradient(circle at right, rgba(0, 0, 0, 0.05), transparent 22%),
-    linear-gradient(180deg, #fbf9f7 0%, #f3ede8 100%);
+  background: var(--paper);
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  scroll-behavior: smooth;
 }
 
-* {
+*,
+*::before,
+*::after {
   box-sizing: border-box;
 }
 
 html {
   scroll-behavior: smooth;
+  scroll-padding-top: calc(var(--topbar-height) + 1rem);
 }
 
 body {
   margin: 0;
   min-width: 320px;
   color: var(--color-text);
-  background: var(--color-bg);
+  background: var(--paper);
   overflow-x: hidden;
+}
+
+body.menu-is-open {
+  overflow: hidden;
+}
+
+img,
+svg {
+  display: block;
+  max-width: 100%;
 }
 
 a,
@@ -53,7 +88,7 @@ a {
 #root {
   min-height: 100svh;
   width: 100%;
-  overflow-x: hidden;
+  overflow-x: clip;
 }
 
 h1,
@@ -70,27 +105,40 @@ h2,
 h3 {
   color: var(--color-text-strong);
   font-family: var(--font-heading);
-  line-height: 1.02;
   font-weight: 700;
+  text-wrap: balance;
 }
 
 h1 {
-  font-size: clamp(2.8rem, 6vw, 5.4rem);
-  letter-spacing: -0.05em;
-  line-height: 0.98;
+  font-size: clamp(2.5rem, 5.6vw, 5rem);
+  letter-spacing: -0.045em;
+  line-height: 1;
 }
 
 h2 {
-  font-size: clamp(1.9rem, 3.5vw, 3rem);
-  letter-spacing: -0.04em;
+  font-size: clamp(1.85rem, 3.4vw, 3rem);
+  letter-spacing: -0.035em;
+  line-height: 1.06;
 }
 
 h3 {
-  font-size: 1.3rem;
-  letter-spacing: -0.03em;
+  font-size: 1.25rem;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
 }
 
 p {
   font-size: 1rem;
-  font-weight: 500;
+  text-wrap: pretty;
+}
+
+:focus-visible {
+  outline: 3px solid var(--red);
+  outline-offset: 3px;
+  border-radius: 0.4rem;
+}
+
+::selection {
+  background: var(--red);
+  color: #fff;
 }

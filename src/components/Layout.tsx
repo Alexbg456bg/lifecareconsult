@@ -1,6 +1,7 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useState, type CSSProperties } from 'react'
 import { NavLink, Outlet, useLocation } from 'react-router-dom'
 import { contactDetails } from '../data/siteContent'
+import { useReveal } from '../hooks/useReveal'
 
 const navItems = [
   { to: '/', label: 'Начало' },
@@ -9,14 +10,62 @@ const navItems = [
   { to: '/kontakti', label: 'Контакти' },
 ]
 
-export function Layout() {
+const phoneHref = `tel:${contactDetails.phone.replace(/\s+/g, '')}`
+
+function PhoneIcon() {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M5 4h3l1.6 4.2-2 1.3a11 11 0 0 0 6.9 6.9l1.3-2L20 16v3a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2Z" />
+    </svg>
+  )
+}
+
+function MailIcon() {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+      <rect x="3" y="5" width="18" height="14" rx="2.5" />
+      <path d="m4 7 8 6 8-6" />
+    </svg>
+  )
+}
+
+function BrandLogo() {
   const [logoMissing, setLogoMissing] = useState(false)
-  const [menuOpen, setMenuOpen] = useState(false)
-  const [isScrolled, setIsScrolled] = useState(false)
+
+  return (
+    <span className="brand-logo-wrap">
+      {logoMissing ? (
+        <span className="brand-logo-fallback">LC</span>
+      ) : (
+        <img
+          className="brand-logo"
+          src="/logo.png"
+          alt="Професионални ДДД услуги лого"
+          width="56"
+          height="56"
+          onError={() => setLogoMissing(true)}
+        />
+      )}
+    </span>
+  )
+}
+
+export function Layout() {
   const location = useLocation()
+  // Менюто е отворено само за пътя, на който е отворено — при смяна на страницата се затваря само.
+  const [menuPath, setMenuPath] = useState<string | null>(null)
+  const [isScrolled, setIsScrolled] = useState(false)
+  const menuOpen = menuPath === location.pathname
+  const closeMenu = () => setMenuPath(null)
+
+  useReveal(location.pathname)
 
   useEffect(() => {
-    const onScroll = () => setIsScrolled(window.scrollY > 16)
+    const onScroll = () => {
+      setIsScrolled(window.scrollY > 16)
+      const max = document.documentElement.scrollHeight - window.innerHeight
+      document.documentElement.style.setProperty('--scroll-progress', String(max > 0 ? window.scrollY / max : 0))
+    }
 
     onScroll()
     window.addEventListener('scroll', onScroll, { passive: true })
@@ -25,133 +74,155 @@ export function Layout() {
   }, [])
 
   useEffect(() => {
-    setMenuOpen(false)
+    window.scrollTo({ top: 0, left: 0, behavior: 'instant' })
   }, [location.pathname])
+
+  useEffect(() => {
+    document.body.classList.toggle('menu-is-open', menuOpen)
+
+    if (!menuOpen) {
+      return
+    }
+
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setMenuPath(null)
+      }
+    }
+
+    window.addEventListener('keydown', onKey)
+
+    return () => {
+      window.removeEventListener('keydown', onKey)
+      document.body.classList.remove('menu-is-open')
+    }
+  }, [menuOpen])
 
   return (
     <div className="site-shell">
-      <div className="site-glow site-glow--top" aria-hidden="true" />
-      <div className="site-glow site-glow--bottom" aria-hidden="true" />
+      <a className="skip-link" href="#main-content">
+        Към съдържанието
+      </a>
+      <div className="scroll-progress" aria-hidden="true" />
 
-      <header className={`topbar${isScrolled ? ' topbar--scrolled' : ''}`}>
-        <NavLink className="brand" to="/">
-          <span className="brand-logo-wrap">
-            {logoMissing ? (
-              <span className="brand-logo-fallback">LC</span>
-            ) : (
-              <img
-                className="brand-logo"
-                src="/logo.png"
-                alt="Професионални ДДД услуги лого"
-                onError={() => setLogoMissing(true)}
-              />
-            )}
-          </span>
+      <header className={`topbar${isScrolled ? ' topbar--scrolled' : ''}${menuOpen ? ' topbar--menu' : ''}`}>
+        <NavLink className="brand" to="/" onClick={closeMenu}>
+          <BrandLogo />
           <span className="brand-copy">
             <strong>Професионални ДДД услуги</strong>
             <span>Дезинфекция • Дезинсекция • Дератизация</span>
           </span>
         </NavLink>
 
-        <button
-          type="button"
-          className={`menu-toggle${menuOpen ? ' menu-toggle--open' : ''}`}
-          aria-expanded={menuOpen}
-          aria-label="Отвори меню"
-          onClick={() => setMenuOpen((open) => !open)}
-        >
-          <span />
-          <span />
-          <span />
-        </button>
-
         <nav className="main-nav" aria-label="Главна навигация">
           {navItems.map((item) => (
             <NavLink
               key={item.to}
               to={item.to}
-              onClick={() => setMenuOpen(false)}
-              className={({ isActive }) =>
-                `main-nav__link${isActive ? ' main-nav__link--active' : ''}`
-              }
+              end={item.to === '/'}
+              className={({ isActive }) => `main-nav__link${isActive ? ' main-nav__link--active' : ''}`}
             >
               {item.label}
             </NavLink>
           ))}
         </nav>
 
-        <a className="header-cta" href={`tel:${contactDetails.phone.replace(/\s+/g, '')}`}>
-          Обади се
+        <a className="header-cta" href={phoneHref}>
+          <PhoneIcon />
+          <span>Обади се</span>
         </a>
 
-        <div className={`mobile-menu${menuOpen ? ' mobile-menu--open' : ''}`}>
-          <nav className="mobile-menu__panel" aria-label="Мобилна навигация">
-            {navItems.map((item) => (
-              <NavLink
-                key={item.to}
-                to={item.to}
-                onClick={() => setMenuOpen(false)}
-                className={({ isActive }) =>
-                  `mobile-menu__link${isActive ? ' mobile-menu__link--active' : ''}`
-                }
-              >
-                {item.label}
-              </NavLink>
-            ))}
-            <a
-              className="mobile-menu__call"
-              href={`tel:${contactDetails.phone.replace(/\s+/g, '')}`}
-              onClick={() => setMenuOpen(false)}
-            >
-              Обади се
-            </a>
-          </nav>
-        </div>
+        <button
+          type="button"
+          className={`menu-toggle${menuOpen ? ' menu-toggle--open' : ''}`}
+          aria-expanded={menuOpen}
+          aria-controls="mobile-menu"
+          aria-label={menuOpen ? 'Затвори меню' : 'Отвори меню'}
+          onClick={() => setMenuPath(menuOpen ? null : location.pathname)}
+        >
+          <span />
+          <span />
+          <span />
+        </button>
       </header>
 
-      <Outlet />
+      <div id="mobile-menu" className={`mobile-menu${menuOpen ? ' mobile-menu--open' : ''}`} hidden={!menuOpen}>
+        <nav className="mobile-menu__panel" aria-label="Мобилна навигация">
+          {navItems.map((item, index) => (
+            <NavLink
+              key={item.to}
+              to={item.to}
+              end={item.to === '/'}
+              onClick={closeMenu}
+              style={{ '--i': index } as CSSProperties}
+              className={({ isActive }) => `mobile-menu__link${isActive ? ' mobile-menu__link--active' : ''}`}
+            >
+              <span className="mobile-menu__index">0{index + 1}</span>
+              {item.label}
+            </NavLink>
+          ))}
+          <a className="mobile-menu__call" href={phoneHref} onClick={closeMenu}>
+            <PhoneIcon />
+            Обади се
+          </a>
+        </nav>
+      </div>
+
+      <div id="main-content" className="route-view" key={location.pathname} tabIndex={-1}>
+        <Outlet />
+      </div>
 
       <footer className="footer">
-        <section className="footer__column footer__column--company" aria-labelledby="footer-company">
-          <h2 id="footer-company">Професионални ДДД услуги</h2>
-          <p>Професионални решения за контрол на вредители и хигиенна обработка.</p>
-          <div className="footer__tags" aria-label="Основни услуги">
-            <span>Дезинфекция</span>
-            <span>Дезинсекция</span>
-            <span>Дератизация</span>
-          </div>
-        </section>
+        <div className="footer__inner">
+          <section className="footer__column footer__column--company" aria-labelledby="footer-company">
+            <div className="footer__brand">
+              <BrandLogo />
+              <h2 id="footer-company">Професионални ДДД услуги</h2>
+            </div>
+            <p>Професионални решения за контрол на вредители и хигиенна обработка.</p>
+            <div className="footer__tags" aria-label="Основни услуги">
+              <span>Дезинфекция</span>
+              <span>Дезинсекция</span>
+              <span>Дератизация</span>
+            </div>
+          </section>
 
-        <nav className="footer__column footer__nav" aria-labelledby="footer-navigation">
-          <h2 id="footer-navigation">Навигация</h2>
-          <div className="footer__links">
-            {navItems.map((item) => (
-              <NavLink key={item.to} to={item.to} className="footer__link">
-                {item.label}
-              </NavLink>
-            ))}
-          </div>
-        </nav>
+          <nav className="footer__column footer__nav" aria-labelledby="footer-navigation">
+            <h2 id="footer-navigation">Навигация</h2>
+            <div className="footer__links">
+              {navItems.map((item) => (
+                <NavLink key={item.to} to={item.to} end={item.to === '/'} className="footer__link">
+                  {item.label}
+                </NavLink>
+              ))}
+            </div>
+          </nav>
 
-        <section className="footer__column footer__contacts" aria-labelledby="footer-contacts">
-          <h2 id="footer-contacts">Контакти</h2>
-          <a className="footer__contact" href={`tel:${contactDetails.phone.replace(/\s+/g, '')}`}>
-            {contactDetails.phone}
-          </a>
-          <a className="footer__contact" href={`mailto:${contactDetails.email}`}>
-            {contactDetails.email}
-          </a>
-        </section>
+          <section className="footer__column footer__contacts" aria-labelledby="footer-contacts">
+            <h2 id="footer-contacts">Контакти</h2>
+            <a className="footer__contact" href={phoneHref}>
+              <PhoneIcon />
+              {contactDetails.phone}
+            </a>
+            <a className="footer__contact" href={`mailto:${contactDetails.email}`}>
+              <MailIcon />
+              {contactDetails.email}
+            </a>
+          </section>
+        </div>
+        <div className="footer__bottom">
+          <span>© {new Date().getFullYear()} Професионални ДДД услуги</span>
+          <span>Дезинфекция • Дезинсекция • Дератизация</span>
+        </div>
       </footer>
 
       <div className="mobile-action-bar">
-        <a
-          className="mobile-action mobile-action--primary"
-          href={`tel:${contactDetails.phone.replace(/\s+/g, '')}`}
-        >
+        <a className="mobile-action mobile-action--primary" href={phoneHref}>
+          <PhoneIcon />
           Обади се
         </a>
         <a className="mobile-action" href={`mailto:${contactDetails.email}`}>
+          <MailIcon />
           Имейл
         </a>
       </div>
