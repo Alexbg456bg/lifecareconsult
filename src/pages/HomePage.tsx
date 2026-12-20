@@ -1,9 +1,9 @@
 import { Link } from 'react-router-dom'
 
-import { ServiceAreaMap } from '../components/ServiceAreaMap'
 import { BaitStationIcon } from '../components/ddd/BaitStationIcon'
 import { SiteProtectionBlueprint } from '../components/ddd/SiteProtectionBlueprint'
 import { InspectionHero } from '../components/story/InspectionHero'
+import { MapChapter } from '../components/story/MapChapter'
 import { ShieldChapter } from '../components/story/ShieldChapter'
 import { contactDetails, featuredPests } from '../data/siteContent'
 import { localSrcSet, optimizedImage } from '../utils/image'
@@ -232,7 +232,28 @@ export function HomePage() {
         </div>
       </section>
 
-      <ServiceAreaMap />
+      {/* Глава 5 „Финалът“ — 3D картата (Antigravity); щитът каца върху Плевен. Текстовете са от ServiceAreaMap. */}
+      <MapChapter
+        copy={
+          <div className="service-area__copy">
+            <p className="eyebrow eyebrow--light">Район на работа</p>
+            <h2 id="service-area-title">
+              Област Плевен, <span>Северна България.</span>
+            </h2>
+            <ul className="service-area__legend">
+              <li>
+                <span className="legend-swatch legend-swatch--active" aria-hidden="true" />
+                Област Плевен — район, в който работим
+              </li>
+              <li>
+                <span className="legend-swatch" aria-hidden="true" />
+                Останалите области в Северна България
+              </li>
+            </ul>
+          </div>
+        }
+        caption="Схематична карта по данни на geoBoundaries. Не показва точни граници на обслужване."
+      />
 
       <section className="home-cta reveal">
         <div>

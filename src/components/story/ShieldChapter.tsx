@@ -5,7 +5,7 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger'
 
 import './story.css'
 import { REDUCED_MOTION_QUERY, useMediaQuery } from '../../hooks/useMediaQuery'
-import { PIECE_COLORS, shieldPieces } from './shieldShape'
+import { ShieldPicture } from './ShieldPicture'
 
 gsap.registerPlugin(ScrollTrigger)
 
@@ -35,32 +35,6 @@ function canUseWebGL() {
   } catch {
     return false
   }
-}
-
-/** Плоска SVG картина на щита: резерва без WebGL и докато 3D кодът се зарежда. */
-function ShieldPicture({ split }: { split: boolean }) {
-  const pieces = shieldPieces()
-  return (
-    <svg className="story-shield__picture" viewBox="-1.6 -1.35 3.2 2.85" aria-hidden="true">
-      <g transform="scale(1,-1)">
-        {pieces.map((piece) => {
-          const offset = split ? 0.32 : 0
-          const [dx, dy] = piece.direction
-          return (
-            <polygon
-              key={piece.index}
-              points={piece.polygon.map(([x, y]) => `${x.toFixed(3)},${y.toFixed(3)}`).join(' ')}
-              transform={`translate(${(dx * offset).toFixed(3)} ${(dy * offset).toFixed(3)})`}
-              fill={PIECE_COLORS[piece.index].face}
-              stroke={PIECE_COLORS[piece.index].edge}
-              strokeWidth={0.03}
-              strokeLinejoin="round"
-            />
-          )
-        })}
-      </g>
-    </svg>
-  )
 }
 
 export function ShieldChapter({ heading, services, icons }: ShieldChapterProps) {
@@ -161,11 +135,11 @@ export function ShieldChapter({ heading, services, icons }: ShieldChapterProps) 
           <div className="story-shield__canvas">
             <span className="story-shield__glow" aria-hidden="true" />
             {near && webgl ? (
-              <Suspense fallback={<ShieldPicture split={showSplit} />}>
+              <Suspense fallback={<ShieldPicture spread={showSplit ? 1 : 0} />}>
                 <ShieldScene3D progressRef={progressRef} reducedMotion={reducedMotion} compact={compact} active={active} />
               </Suspense>
             ) : (
-              <ShieldPicture split={showSplit || !webgl} />
+              <ShieldPicture spread={showSplit || !webgl ? 1 : 0} />
             )}
           </div>
           {!compact && cards}
