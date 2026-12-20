@@ -9,6 +9,10 @@ export type BlueprintService = {
 
 type SiteProtectionBlueprintProps = {
   services: BlueprintService[]
+  /** Ако е подаден, компонентът е управляван отвън (напр. от PlanChapter). */
+  activeIndex?: number
+  /** Извиква се при смяна на таба с мишка или клавиатура. */
+  onActiveIndexChange?: (index: number) => void
 }
 
 type ZoneId = 'kitchen' | 'sanitary' | 'storage' | 'basement' | 'yard'
@@ -71,8 +75,12 @@ const CORNER_POINTS = [
   { cx: 592, cy: 320 },
 ]
 
-export function SiteProtectionBlueprint({ services }: SiteProtectionBlueprintProps) {
-  const [activeIndex, setActiveIndex] = useState(0)
+export function SiteProtectionBlueprint({
+  services,
+  activeIndex,
+  onActiveIndexChange,
+}: SiteProtectionBlueprintProps) {
+  const [internalIndex, setInternalIndex] = useState(0)
   const tabRefs = useRef<(HTMLButtonElement | null)[]>([])
   const baseId = useId()
 
@@ -80,13 +88,22 @@ export function SiteProtectionBlueprint({ services }: SiteProtectionBlueprintPro
     return null
   }
 
-  const safeIndex = Math.min(activeIndex, services.length - 1)
+  const isControlled = activeIndex !== undefined
+  const currentIndex = isControlled ? activeIndex : internalIndex
+  const safeIndex = Math.max(0, Math.min(currentIndex, services.length - 1))
   const activeService = services[safeIndex]
   const activeZones = ACTIVE_ZONES[safeIndex] ?? ACTIVE_ZONES[0]
   const svgAriaLabel = `${activeService.title}: Кухня, Санитарно помещение, Склад, Мазе, Двор`
 
+  const selectTab = (nextIndex: number) => {
+    if (!isControlled) {
+      setInternalIndex(nextIndex)
+    }
+    onActiveIndexChange?.(nextIndex)
+  }
+
   const focusTab = (nextIndex: number) => {
-    setActiveIndex(nextIndex)
+    selectTab(nextIndex)
     tabRefs.current[nextIndex]?.focus()
   }
 
@@ -338,7 +355,7 @@ export function SiteProtectionBlueprint({ services }: SiteProtectionBlueprintPro
                 aria-controls={`${baseId}-panel`}
                 tabIndex={isSelected ? 0 : -1}
                 className={`blueprint__tab${isSelected ? ' blueprint__tab--active' : ''}`}
-                onClick={() => setActiveIndex(index)}
+                onClick={() => selectTab(index)}
               >
                 <span>{service.title}</span>
                 <span className="blueprint__tab-dot" aria-hidden="true" />
