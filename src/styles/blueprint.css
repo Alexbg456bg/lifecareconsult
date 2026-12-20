@@ -1,0 +1,541 @@
+/* =========================================================
+   Интерактивна архитектурна схема (Идея 17 + Идея 9 мъгла)
+   Всички класове започват с префикс „blueprint“.
+   Използва само токените от src/index.css.
+   ========================================================= */
+
+.blueprint {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1.48fr) minmax(0, 0.92fr);
+  gap: clamp(1.25rem, 3vw, 2.25rem);
+  align-items: center;
+  padding: clamp(1.15rem, 2.6vw, 2rem);
+  border-radius: var(--radius-lg);
+  background:
+    radial-gradient(28rem 20rem at 100% 0%, rgba(200, 15, 15, 0.05), transparent 65%),
+    #fff;
+  border: 1px solid var(--color-line);
+  box-shadow: var(--shadow-soft);
+}
+
+/* ---------- Чертожна сцена (SVG + зони + станции) ---------- */
+
+.blueprint__stage {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 680 / 420;
+  border-radius: var(--radius);
+  background:
+    linear-gradient(to right, rgba(17, 17, 17, 0.035) 1px, transparent 1px) 0 0 / 24px 24px,
+    linear-gradient(to bottom, rgba(17, 17, 17, 0.035) 1px, transparent 1px) 0 0 / 24px 24px,
+    var(--paper);
+  border: 1px solid rgba(17, 17, 17, 0.12);
+  overflow: hidden;
+}
+
+.blueprint__svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* Базови архитектурни линии */
+.blueprint__yard-boundary {
+  fill: none;
+  stroke: rgba(17, 17, 17, 0.24);
+  stroke-width: 1.5;
+  stroke-dasharray: 6 5;
+}
+
+.blueprint__building-floor {
+  fill: #fff;
+}
+
+.blueprint__room {
+  fill: #fff;
+  stroke: rgba(17, 17, 17, 0.18);
+  stroke-width: 1.25;
+  transition: fill 0.35s ease;
+}
+
+.blueprint__room--active {
+  fill: rgba(200, 15, 15, 0.07);
+}
+
+.blueprint__outer-wall {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 3.5;
+  stroke-linejoin: round;
+}
+
+.blueprint__inner-wall {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 2.2;
+}
+
+.blueprint__detail {
+  fill: none;
+  stroke: rgba(17, 17, 17, 0.22);
+  stroke-width: 1.15;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.blueprint__door-arc {
+  fill: none;
+  stroke: rgba(17, 17, 17, 0.28);
+  stroke-width: 1.1;
+  stroke-dasharray: 3 3;
+}
+
+/* ---------- Дезинфекция: фина мъгла от пръскачка (Идея 9) ---------- */
+
+.blueprint__mist-plume {
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: blueprint-mist-sweep 1.05s var(--ease-out) calc(var(--i, 0) * 140ms) forwards;
+}
+
+.blueprint__mist-ring {
+  fill: none;
+  stroke: var(--red);
+  stroke-width: 1.5;
+  stroke-dasharray: 4 4;
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: blueprint-ring-sweep 1s var(--ease-out) calc(var(--i, 0) * 140ms + 80ms) forwards;
+}
+
+@keyframes blueprint-mist-sweep {
+  0% {
+    opacity: 0;
+    transform: scale(0.32);
+  }
+
+  38% {
+    opacity: 0.92;
+  }
+
+  100% {
+    opacity: 0.72;
+    transform: scale(1);
+  }
+}
+
+@keyframes blueprint-ring-sweep {
+  0% {
+    opacity: 0;
+    transform: scale(0.35);
+  }
+
+  40% {
+    opacity: 0.55;
+  }
+
+  100% {
+    opacity: 0.3;
+    transform: scale(1);
+  }
+}
+
+/* ---------- Дезинсекция: фуги, первази и ъгли ---------- */
+
+.blueprint__edge-line {
+  fill: none;
+  stroke: var(--red);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: blueprint-edge-draw 0.75s var(--ease-out) calc(var(--i, 0) * 110ms) forwards;
+}
+
+.blueprint__corner-dot {
+  fill: var(--red);
+  stroke: #fff;
+  stroke-width: 1.6;
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: blueprint-dot-in 0.35s var(--ease-out) calc(var(--i, 0) * 65ms + 180ms) forwards;
+}
+
+.blueprint__corner-pulse {
+  fill: none;
+  stroke: var(--red);
+  stroke-width: 1.6;
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: blueprint-corner-pulse 0.85s var(--ease-out) calc(var(--i, 0) * 65ms + 240ms) 1 forwards;
+}
+
+@keyframes blueprint-edge-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes blueprint-dot-in {
+  from {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes blueprint-corner-pulse {
+  0% {
+    opacity: 0.8;
+    transform: scale(0.5);
+  }
+
+  100% {
+    opacity: 0;
+    transform: scale(2.35);
+  }
+}
+
+/* ---------- Дератизация: периметър + BaitStationIcon станции ---------- */
+
+.blueprint__perimeter {
+  fill: none;
+  stroke: var(--red);
+  stroke-width: 2;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: blueprint-edge-draw 0.9s var(--ease-out) forwards;
+}
+
+.blueprint__perimeter-dashes {
+  fill: none;
+  stroke: rgba(200, 15, 15, 0.45);
+  stroke-width: 1.6;
+  stroke-dasharray: 6 6;
+  opacity: 0;
+  animation: blueprint-fade-in 0.55s ease 0.25s forwards;
+}
+
+@keyframes blueprint-fade-in {
+  to {
+    opacity: 1;
+  }
+}
+
+.blueprint__stations {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.blueprint__station {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  width: clamp(1.7rem, 3.2vw, 2.35rem);
+  height: clamp(1.7rem, 3.2vw, 2.35rem);
+  padding: 0.22rem;
+  border-radius: 0.55rem;
+  background: #fff;
+  border: 1.5px solid var(--red);
+  color: var(--ink);
+  box-shadow: 0 6px 16px rgba(17, 17, 17, 0.14);
+  transform: translate(-50%, -50%) scale(0.65);
+  opacity: 0;
+  animation: blueprint-station-in 0.48s var(--ease-out) calc(var(--i, 0) * 85ms + 120ms) forwards;
+}
+
+.blueprint__station .bait-station-icon {
+  width: 100%;
+  height: 100%;
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.blueprint__station .bait-station__indicator {
+  stroke: var(--red);
+  fill: var(--red);
+}
+
+@keyframes blueprint-station-in {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, calc(-50% - 10px)) scale(0.65);
+  }
+
+  100% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+  }
+}
+
+/* ---------- Етикети на зоните (само одобрените 5 думи) ---------- */
+
+.blueprint__labels {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.blueprint__zone-label {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  display: inline-block;
+  padding: 0.18rem 0.48rem;
+  border-radius: 999px;
+  color: var(--color-text-muted);
+  font-family: var(--font-body);
+  font-size: clamp(0.66rem, 1.15vw, 0.84rem);
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: 0.01em;
+  text-align: center;
+  background: rgba(255, 255, 255, 0.88);
+  border: 1px solid rgba(17, 17, 17, 0.08);
+  transition:
+    color 0.25s ease,
+    border-color 0.25s ease,
+    background-color 0.25s ease;
+}
+
+.blueprint__zone-label--yard {
+  background: rgba(247, 243, 239, 0.94);
+}
+
+.blueprint__zone-label--active {
+  color: var(--red);
+  border-color: rgba(200, 15, 15, 0.34);
+  background: rgba(255, 255, 255, 0.96);
+}
+
+/* ---------- Табове и панел с оригиналния текст на услугата ---------- */
+
+.blueprint__controls {
+  display: grid;
+  gap: 1.15rem;
+  align-content: center;
+}
+
+.blueprint__tablist {
+  display: grid;
+  gap: 0.55rem;
+}
+
+.blueprint__tab {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  width: 100%;
+  min-height: 3.15rem;
+  padding: 0.8rem 1.15rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--color-line);
+  background: var(--paper);
+  color: var(--color-text-strong);
+  font-family: var(--font-body);
+  font-size: 1rem;
+  font-weight: 700;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    background-color 0.25s ease,
+    border-color 0.25s ease,
+    color 0.25s ease,
+    transform 0.25s var(--ease-out),
+    box-shadow 0.25s ease;
+}
+
+.blueprint__tab:hover {
+  border-color: rgba(200, 15, 15, 0.4);
+  background: #fff;
+}
+
+.blueprint__tab:focus-visible {
+  outline: 3px solid var(--red);
+  outline-offset: 3px;
+}
+
+.blueprint__tab--active {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: #fff;
+  box-shadow: 0 12px 26px rgba(17, 17, 17, 0.16);
+}
+
+.blueprint__tab--active:hover {
+  background: var(--ink-2);
+  border-color: var(--ink-2);
+  color: #fff;
+}
+
+.blueprint__tab-dot {
+  flex: none;
+  width: 0.6rem;
+  height: 0.6rem;
+  border-radius: 50%;
+  background: rgba(17, 17, 17, 0.18);
+  transition:
+    background-color 0.25s ease,
+    transform 0.25s var(--ease-out);
+}
+
+.blueprint__tab--active .blueprint__tab-dot {
+  background: var(--red-bright);
+  transform: scale(1.2);
+}
+
+.blueprint__panel {
+  padding: 1.15rem 1.25rem;
+  border-radius: var(--radius-sm);
+  background: var(--paper);
+  border-left: 3px solid var(--red);
+  color: var(--color-text);
+}
+
+.blueprint__panel:focus-visible {
+  outline: 3px solid var(--red);
+  outline-offset: 3px;
+}
+
+.blueprint__panel p {
+  margin: 0;
+  color: var(--color-text-strong);
+  font-size: 1rem;
+  line-height: 1.65;
+}
+
+/* ---------- Адаптивност (таблет и мобилно 375 px) ---------- */
+
+@media (max-width: 920px) {
+  .blueprint {
+    grid-template-columns: 1fr;
+    gap: 1.25rem;
+  }
+
+  .blueprint__tablist {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.45rem;
+  }
+
+  .blueprint__tab {
+    justify-content: center;
+    padding: 0.7rem 0.6rem;
+    font-size: 0.92rem;
+    text-align: center;
+  }
+
+  .blueprint__tab-dot {
+    display: none;
+  }
+}
+
+@media (max-width: 640px) {
+  .blueprint {
+    padding: 0.9rem;
+    border-radius: var(--radius);
+    gap: 1rem;
+  }
+
+  .blueprint__tablist {
+    grid-template-columns: 1fr;
+    gap: 0.45rem;
+  }
+
+  .blueprint__tab {
+    justify-content: space-between;
+    min-height: 3rem;
+    padding: 0.72rem 1rem;
+    font-size: 0.98rem;
+  }
+
+  .blueprint__tab-dot {
+    display: block;
+  }
+
+  .blueprint__zone-label {
+    padding: 0.14rem 0.34rem;
+    font-size: 0.65rem;
+  }
+
+  .blueprint__station {
+    width: 1.55rem;
+    height: 1.55rem;
+    padding: 0.16rem;
+    border-radius: 0.42rem;
+  }
+
+  .blueprint__panel {
+    padding: 1rem 1.05rem;
+  }
+
+  .blueprint__panel p {
+    font-size: 0.96rem;
+  }
+}
+
+/* ---------- Намалено движение ---------- */
+
+@media (prefers-reduced-motion: reduce) {
+  .blueprint__mist-plume,
+  .blueprint__mist-ring,
+  .blueprint__edge-line,
+  .blueprint__corner-dot,
+  .blueprint__corner-pulse,
+  .blueprint__perimeter,
+  .blueprint__perimeter-dashes,
+  .blueprint__station {
+    animation: none !important;
+  }
+
+  .blueprint__mist-plume {
+    opacity: 0.72;
+    transform: none;
+  }
+
+  .blueprint__mist-ring {
+    opacity: 0.3;
+    transform: none;
+  }
+
+  .blueprint__edge-line,
+  .blueprint__perimeter {
+    stroke-dashoffset: 0;
+  }
+
+  .blueprint__perimeter-dashes {
+    opacity: 1;
+  }
+
+  .blueprint__corner-dot {
+    opacity: 1;
+    transform: none;
+  }
+
+  .blueprint__corner-pulse {
+    display: none;
+  }
+
+  .blueprint__station {
+    opacity: 1;
+    transform: translate(-50%, -50%);
+  }
+
+  .blueprint__room,
+  .blueprint__zone-label,
+  .blueprint__tab,
+  .blueprint__tab-dot {
+    transition: none;
+  }
+}
