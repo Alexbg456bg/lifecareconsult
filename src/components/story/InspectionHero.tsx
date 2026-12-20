@@ -61,7 +61,19 @@ function PestShape({ kind }: { kind: Silhouette['kind'] }) {
 const VEIL_DARK = 0.97
 const VEIL_LIT = 0.32
 
-export function InspectionHero({ children }: { children: ReactNode }) {
+type InspectionHeroProps = {
+  children: ReactNode
+  /** Класове на секцията (по подразбиране началният hero). */
+  className?: string
+  /** Силуети на вредители — само на началната страница. */
+  pests?: boolean
+  /** Предпазител: след колко ms стаята светва независимо от всичко. */
+  litAfterMs?: number
+  /** id на заглавието, което описва секцията (aria-labelledby). */
+  labelledBy?: string
+}
+
+export function InspectionHero({ children, className = 'home-hero', pests: withPests = true, litAfterMs = 9000, labelledBy }: InspectionHeroProps) {
   const rootRef = useRef<HTMLElement>(null)
 
   useEffect(() => {
@@ -156,12 +168,12 @@ export function InspectionHero({ children }: { children: ReactNode }) {
       if (!userDriven) {
         userDriven = true
         sweep.pause()
-        timers.push(window.setTimeout(lightUp, 4200))
+        timers.push(window.setTimeout(lightUp, Math.min(4200, litAfterMs)))
       }
       const box = root.getBoundingClientRect()
       moveX(event.clientX - box.left)
       moveY(event.clientY - box.top)
-      if (!lit && pests.every((p) => p.classList.contains('is-found'))) lightUp()
+      if (!lit && pests.length > 0 && pests.every((p) => p.classList.contains('is-found'))) lightUp()
     }
 
     const onScroll = () => {
@@ -186,8 +198,8 @@ export function InspectionHero({ children }: { children: ReactNode }) {
       )
     }
     window.addEventListener('scroll', onScroll, { passive: true })
-    // Предпазител: след 9 s стаята се осветява независимо от всичко.
-    timers.push(window.setTimeout(lightUp, 9000))
+    // Предпазител: след litAfterMs стаята се осветява независимо от всичко.
+    timers.push(window.setTimeout(lightUp, litAfterMs))
 
     return () => {
       timers.forEach((id) => window.clearTimeout(id))
@@ -199,12 +211,14 @@ export function InspectionHero({ children }: { children: ReactNode }) {
       root.classList.remove('is-armed', 'is-lit')
       ;[...pests, ...marks].forEach((node) => node.classList.remove('is-found'))
     }
-  }, [])
+  }, [litAfterMs])
+
+  const silhouettes = withPests ? SILHOUETTES : []
 
   return (
-    <section className="home-hero story-inspect" ref={rootRef} data-topbar="dark">
+    <section className={`${className} story-inspect`} ref={rootRef} data-topbar="dark" aria-labelledby={labelledBy}>
       <div className="story-inspect__pests" aria-hidden="true">
-        {SILHOUETTES.map((pest) => (
+        {silhouettes.map((pest) => (
           <span key={pest.kind} className={`story-pest ${pest.className}`}>
             <PestShape kind={pest.kind} />
           </span>
@@ -213,7 +227,7 @@ export function InspectionHero({ children }: { children: ReactNode }) {
       {children}
       <div className="story-inspect__veil" aria-hidden="true" />
       <div className="story-inspect__marks" aria-hidden="true">
-        {SILHOUETTES.map((pest) => (
+        {silhouettes.map((pest) => (
           <span key={pest.kind} className={`story-mark ${pest.className}`}>
             <svg viewBox="0 0 100 100">
               <circle cx="50" cy="50" r="44" pathLength={1} />

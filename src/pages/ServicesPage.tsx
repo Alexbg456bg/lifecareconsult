@@ -1,14 +1,20 @@
+import { useRef } from 'react'
 import { Link } from 'react-router-dom'
 
 import { contactDetails, servicePests } from '../data/siteContent'
+import { InspectionHero } from '../components/story/InspectionHero'
+import { ShieldPicture } from '../components/story/ShieldPicture'
+import { useBeamReveal } from '../hooks/useBeamReveal'
 import { optimizedImage } from '../utils/image'
 
 export function ServicesPage() {
   const phoneHref = `tel:${contactDetails.phone.replace(/\s+/g, '')}`
+  const mainRef = useRef<HTMLElement>(null)
+  useBeamReveal(mainRef, '.pest-showcase__image')
 
   return (
-    <main className="page">
-      <section className="page-hero reveal">
+    <main className="page story-page" ref={mainRef}>
+      <InspectionHero className="page-hero story-inspect--page" pests={false} litAfterMs={3500}>
         <p className="eyebrow">УСЛУГИ</p>
         <h1>Обработки срещу насекоми и гризачи.</h1>
         <p className="lead">
@@ -16,7 +22,7 @@ export function ServicesPage() {
           <br />
           Работим прецизно, за да не се налага да се връщаме за едно и също.
         </p>
-      </section>
+      </InspectionHero>
 
       <section className="section reveal">
         <div className="pest-gallery">
@@ -39,7 +45,10 @@ export function ServicesPage() {
       </section>
 
       <section className="section reveal">
-        <div className="services-final-cta">
+        <div className="services-final-cta story-cta-host">
+          <span className="story-cta-shield" aria-hidden="true">
+            <ShieldPicture className="story-cta-shield__svg" />
+          </span>
           <p className="services-final-cta__kicker">БЪРЗА РЕАКЦИЯ • ПРОФЕСИОНАЛНО ОБОРУДВАНЕ • ДОКАЗАНИ РЕЗУЛТАТИ</p>
           <h2>Проблемът няма да изчезне сам.</h2>
           <p className="services-final-cta__lead">

@@ -1,4 +1,5 @@
-import { ServiceAreaMap } from '../components/ServiceAreaMap'
+import { InspectionHero } from '../components/story/InspectionHero'
+import { ServiceAreaChapter } from '../components/story/ServiceAreaChapter'
 import { contactDetails } from '../data/siteContent'
 import '../styles/contact.css'
 
@@ -76,7 +77,12 @@ function InfoIcon() {
 export function ContactPage() {
   return (
     <main className="page contact-page">
-      <section className="page-hero contact-hero reveal" aria-labelledby="contact-page-title">
+      <InspectionHero
+        className="page-hero contact-hero story-inspect--page"
+        pests={false}
+        litAfterMs={3500}
+        labelledBy="contact-page-title"
+      >
         <svg className="contact-hero__arcs" viewBox="0 0 420 420" aria-hidden="true">
           <path pathLength={1} className="contact-hero__arc contact-hero__arc--ink" d="M60 320A170 170 0 0 1 230 40" />
           <path pathLength={1} className="contact-hero__arc contact-hero__arc--red" d="M230 40a170 170 0 0 1 110 290" />
@@ -88,7 +94,7 @@ export function ContactPage() {
           <h1 id="contact-page-title">Свържете се с нас.</h1>
           <p className="lead">Бърз достъп до телефон и имейл.</p>
         </div>
-      </section>
+      </InspectionHero>
 
       <section className="section contact-section reveal" aria-labelledby="contact-panel-title">
         <div className="contact-grid">
@@ -154,7 +160,7 @@ export function ContactPage() {
         </div>
       </section>
 
-      <ServiceAreaMap />
+      <ServiceAreaChapter />
     </main>
   )
 }

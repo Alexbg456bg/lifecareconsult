@@ -1,6 +1,9 @@
 import { useEffect, useRef, useState, type ComponentPropsWithoutRef, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 
+import { InspectionHero } from '../components/story/InspectionHero'
+import { ShieldPicture } from '../components/story/ShieldPicture'
+import { useBeamReveal } from '../hooks/useBeamReveal'
 import { localSrcSet } from '../utils/image'
 
 const stats = [
@@ -207,9 +210,12 @@ function AnimatedStat({ number, suffix, label }: { number: number; suffix: strin
 }
 
 export function AboutPage() {
+  const mainRef = useRef<HTMLElement>(null)
+  useBeamReveal(mainRef, '.about-story__image, .about-gallery__item')
+
   return (
-    <main className="page about-page">
-      <header className="about-hero section-reveal">
+    <main className="page about-page story-page" ref={mainRef}>
+      <InspectionHero className="about-hero story-inspect--page" pests={false} litAfterMs={3500}>
         <div className="about-hero__copy">
           <p className="eyebrow">За нас</p>
           <h1>
@@ -230,7 +236,7 @@ export function AboutPage() {
             alt="Екип на ДДД компанията в защитно оборудване"
           />
         </figure>
-      </header>
+      </InspectionHero>
 
       <section className="about-story section-reveal" aria-labelledby="about-story-title">
         <figure className="about-story__image image-frame">
@@ -328,7 +334,10 @@ export function AboutPage() {
         </div>
       </section>
 
-      <section className="about-final-cta section-reveal" aria-labelledby="about-cta-title">
+      <section className="about-final-cta story-cta-host section-reveal" aria-labelledby="about-cta-title">
+        <span className="story-cta-shield" aria-hidden="true">
+          <ShieldPicture className="story-cta-shield__svg" />
+        </span>
         <div>
           <p className="eyebrow">Готови сме да помогнем</p>
           <h2 id="about-cta-title">Нека намерим правилното решение за вашия обект.</h2>
