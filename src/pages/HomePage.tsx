@@ -77,14 +77,16 @@ const homePests = featuredPests.slice(0, 5).map((pest) => ({
 const serviceIcons = [
   // Дезинфекция — капка и искра
   <svg key="d1" viewBox="0 0 48 48" aria-hidden="true">
-    <path d="M24 6c6 8 12 15 12 22a12 12 0 0 1-24 0c0-7 6-14 12-22Z" />
-    <path d="M19 30a5 5 0 0 0 5 5" />
-    <path d="M38 8v6M35 11h6" />
+    <g className="icon-drop">
+      <path d="M24 6c6 8 12 15 12 22a12 12 0 0 1-24 0c0-7 6-14 12-22Z" />
+      <path d="M19 30a5 5 0 0 0 5 5" />
+    </g>
+    <path className="icon-spark" d="M38 8v6M35 11h6" />
   </svg>,
   // Дезинсекция — насекомо в мерник
   <svg key="d2" viewBox="0 0 48 48" aria-hidden="true">
-    <circle cx="24" cy="24" r="17" />
-    <path d="M24 3v6M24 39v6M3 24h6M39 24h6" />
+    <circle className="icon-ring" cx="24" cy="24" r="17" />
+    <path className="icon-reticle" d="M24 3v6M24 39v6M3 24h6M39 24h6" />
     <ellipse cx="24" cy="26" rx="5" ry="7" />
     <path d="M21 19.5 18 15M27 19.5 30 15M19 24h-4M29 24h4M19 29l-3 2M29 29l3 2" />
   </svg>,
@@ -196,15 +198,18 @@ export function HomePage() {
           <p className="eyebrow eyebrow--light">Как работим?</p>
           <h2>От първия разговор до превенцията след обработката.</h2>
         </div>
-        <ol className="home-process stagger">
-          {workSteps.map(([number, title, text]) => (
-            <li className="home-process__step" key={title}>
-              <span>{number}</span>
-              <h3>{title}</h3>
-              <p>{text}</p>
-            </li>
-          ))}
-        </ol>
+        <div className="home-process-wrap">
+          <span className="home-process__beam" aria-hidden="true" />
+          <ol className="home-process stagger">
+            {workSteps.map(([number, title, text]) => (
+              <li className="home-process__step" key={title}>
+                <span>{number}</span>
+                <h3>{title}</h3>
+                <p>{text}</p>
+              </li>
+            ))}
+          </ol>
+        </div>
       </section>
 
       <section className="section reveal">

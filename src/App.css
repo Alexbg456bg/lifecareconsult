@@ -2281,3 +2281,154 @@ html:not(.js-reveal) .map-glow {
 .hero-arc--thin {
   animation-delay: 0.9s;
 }
+
+/* =========================================================
+   Идея 14 — микро-анимации на иконите на услугите (еднократно при hover/фокус)
+   ========================================================= */
+
+.home-service-card:hover .home-service-card__icon,
+.home-service-card:focus-within .home-service-card__icon {
+  transform: none;
+}
+
+.home-service-card__icon :is(.icon-drop, .icon-spark, .icon-ring, .icon-reticle, .bait-station__entry, .bait-station__indicator) {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.home-service-card__icon .icon-drop {
+  transform-origin: 50% 100%;
+}
+
+.home-service-card:is(:hover, :focus-within) .icon-drop {
+  animation: icon-drop-settle 0.55s var(--ease-out) 1;
+}
+
+.home-service-card:is(:hover, :focus-within) .icon-spark {
+  animation: icon-spark-flash 0.6s var(--ease-out) 1;
+}
+
+.home-service-card:is(:hover, :focus-within) .icon-reticle {
+  animation: icon-reticle-lock 0.55s var(--ease-out) 1;
+}
+
+.home-service-card:is(:hover, :focus-within) .icon-ring {
+  animation: icon-ring-lock 0.55s var(--ease-out) 1;
+}
+
+.home-service-card:is(:hover, :focus-within) .bait-station__entry {
+  animation: icon-entry-flash 0.5s ease 1;
+}
+
+.home-service-card:is(:hover, :focus-within) .bait-station__indicator {
+  animation: icon-indicator-pulse 0.6s var(--ease-out) 0.15s 1;
+}
+
+@keyframes icon-drop-settle {
+  40% {
+    transform: translateY(2px) scale(1.04, 0.92);
+  }
+}
+
+@keyframes icon-spark-flash {
+  0% {
+    opacity: 0;
+    transform: rotate(-45deg) scale(0.4);
+  }
+
+  60% {
+    opacity: 1;
+    transform: rotate(20deg) scale(1.25);
+  }
+}
+
+@keyframes icon-reticle-lock {
+  45% {
+    transform: scale(0.78);
+  }
+}
+
+@keyframes icon-ring-lock {
+  45% {
+    transform: scale(0.92);
+  }
+}
+
+@keyframes icon-entry-flash {
+  50% {
+    opacity: 0.3;
+  }
+}
+
+@keyframes icon-indicator-pulse {
+  50% {
+    transform: scale(1.9);
+  }
+}
+
+/* =========================================================
+   Идея 11 — лъч при оглед: минава веднъж по стъпките заедно с линията
+   ========================================================= */
+
+.section--dark {
+  overflow: hidden;
+}
+
+.home-process-wrap {
+  position: relative;
+}
+
+.home-process__beam {
+  position: absolute;
+  z-index: 0;
+  top: -5rem;
+  left: 0;
+  width: 26rem;
+  height: 14rem;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(255, 244, 230, 0.16), rgba(255, 244, 230, 0.05) 55%, transparent);
+  opacity: 0;
+  pointer-events: none;
+  transform: translateX(-30%);
+}
+
+.home-process-wrap .home-process {
+  position: relative;
+  z-index: 1;
+}
+
+.js-reveal .is-visible .home-process__beam {
+  animation: inspection-beam 1.8s var(--ease-out) 0.3s 1 forwards;
+}
+
+@keyframes inspection-beam {
+  0% {
+    opacity: 0;
+    transform: translateX(-30%);
+  }
+
+  15% {
+    opacity: 1;
+  }
+
+  80% {
+    opacity: 1;
+  }
+
+  100% {
+    opacity: 0;
+    transform: translateX(calc(100cqw - 70%));
+  }
+}
+
+@media (max-width: 1100px) {
+  .home-process__beam {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .home-process__beam {
+    display: none;
+  }
+}
