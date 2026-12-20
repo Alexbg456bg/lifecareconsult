@@ -1,9 +1,13 @@
+import { lazy, Suspense } from 'react'
 import { Navigate, Route, Routes } from 'react-router-dom'
 import { Layout } from './components/Layout'
 import { AboutPage } from './pages/AboutPage'
 import { ContactPage } from './pages/ContactPage'
 import { HomePage } from './pages/HomePage'
 import { ServicesPage } from './pages/ServicesPage'
+
+// Само за разработка: тестова страница за компонентите на Antigravity (премахва се преди публикуване).
+const AntigravityLab = lazy(() => import('./lab/AntigravityLab').then((m) => ({ default: m.AntigravityLab })))
 
 function App() {
   return (
@@ -13,6 +17,16 @@ function App() {
         <Route path="/za-nas" element={<AboutPage />} />
         <Route path="/uslugi" element={<ServicesPage />} />
         <Route path="/kontakti" element={<ContactPage />} />
+        {import.meta.env.DEV && (
+          <Route
+            path="/lab"
+            element={
+              <Suspense fallback={null}>
+                <AntigravityLab />
+              </Suspense>
+            }
+          />
+        )}
         <Route path="*" element={<Navigate to="/" replace />} />
       </Route>
     </Routes>
