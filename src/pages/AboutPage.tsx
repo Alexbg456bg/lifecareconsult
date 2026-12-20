@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState, type ComponentPropsWithoutRef, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 
+import { localSrcSet } from '../utils/image'
+
 const stats = [
   { value: '100+', label: 'Обслужени обекта', number: 100, suffix: '+' },
   { value: '5+', label: 'Години опит', number: 5, suffix: '+' },
@@ -138,14 +140,18 @@ function AboutIcon({ name }: { name: IconName }) {
 }
 
 function AnimatedStat({ number, suffix, label }: { number: number; suffix: string; label: string }) {
-  const [displayValue, setDisplayValue] = useState(0)
+  // При „намалено движение“ числото се показва веднага с крайната си стойност.
+  const [reduceMotion] = useState(
+    () => typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches,
+  )
+  const [displayValue, setDisplayValue] = useState(reduceMotion ? number : 0)
   const [hasAnimated, setHasAnimated] = useState(false)
   const statRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
     const node = statRef.current
 
-    if (!node) {
+    if (!node || reduceMotion || !('IntersectionObserver' in window)) {
       return
     }
 
@@ -162,10 +168,10 @@ function AnimatedStat({ number, suffix, label }: { number: number; suffix: strin
     observer.observe(node)
 
     return () => observer.disconnect()
-  }, [])
+  }, [reduceMotion])
 
   useEffect(() => {
-    if (!hasAnimated) {
+    if (!hasAnimated || reduceMotion) {
       return
     }
 
@@ -187,7 +193,7 @@ function AnimatedStat({ number, suffix, label }: { number: number; suffix: strin
     frameId = requestAnimationFrame(tick)
 
     return () => cancelAnimationFrame(frameId)
-  }, [hasAnimated, number])
+  }, [hasAnimated, number, reduceMotion])
 
   return (
     <article className="about-stat" ref={statRef}>
@@ -218,6 +224,9 @@ export function AboutPage() {
           <img
             className="about-hero__photo"
             src="/about-hero-treatment.jpeg"
+            srcSet={localSrcSet('/about-hero-treatment.jpeg')}
+            sizes="(max-width: 920px) 100vw, 46vw"
+            fetchPriority="high"
             alt="Екип на ДДД компанията в защитно оборудване"
           />
         </figure>
@@ -225,7 +234,7 @@ export function AboutPage() {
 
       <section className="about-story section-reveal" aria-labelledby="about-story-title">
         <figure className="about-story__image image-frame">
-          <img src="/about-story-ddd.jpeg" alt="ДДД специалисти при обработка на обект" />
+          <img src="/about-story-ddd.jpeg" srcSet={localSrcSet('/about-story-ddd.jpeg')} sizes="(max-width: 920px) 100vw, 42vw" alt="ДДД специалисти при обработка на обект" loading="lazy" decoding="async" />
         </figure>
         <article className="about-story__copy">
           <p className="eyebrow">Кои сме ние</p>
@@ -250,7 +259,7 @@ export function AboutPage() {
           <p className="eyebrow">Нашият подход</p>
           <h2 id="about-approach-title">Първо разбираме проблема. После действаме.</h2>
         </div>
-        <div className="about-card-grid about-card-grid--three">
+        <div className="about-card-grid about-card-grid--three stagger">
           {approachCards.map((card) => (
             <article className="about-card" key={card.title}>
               <span className="about-card__icon">
@@ -268,7 +277,7 @@ export function AboutPage() {
           <p className="eyebrow">Защо клиентите ни избират</p>
           <h2 id="about-reasons-title">Ясна работа, спокойна комуникация, траен резултат.</h2>
         </div>
-        <div className="about-card-grid about-card-grid--four">
+        <div className="about-card-grid about-card-grid--four stagger">
           {reasons.map((card) => (
             <article className="about-card about-card--compact" key={card.title}>
               <span className="about-card__icon">
@@ -286,10 +295,10 @@ export function AboutPage() {
           <p className="eyebrow">Галерия</p>
           <h2 id="about-gallery-title">Реална работа, реален екип, реални обекти.</h2>
         </div>
-        <div className="about-gallery">
+        <div className="about-gallery stagger">
           {galleryImages.map((image) => (
             <figure className="about-gallery__item" key={image.src}>
-              <img src={image.src} alt={image.alt} />
+              <img src={image.src} srcSet={localSrcSet(image.src)} sizes="(max-width: 920px) 50vw, 34vw" alt={image.alt} loading="lazy" decoding="async" />
             </figure>
           ))}
         </div>
@@ -306,7 +315,7 @@ export function AboutPage() {
           <p className="eyebrow">Отзиви</p>
           <h2 id="about-reviews-title">Какво казват клиентите ни.</h2>
         </div>
-        <div className="about-reviews">
+        <div className="about-reviews stagger">
           {reviews.map((review) => (
             <article className="about-review" key={review.name}>
               <div className="about-review__stars" aria-label="Оценка 5 от 5">

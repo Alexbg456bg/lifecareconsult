@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom'
 
 import { contactDetails, servicePests } from '../data/siteContent'
+import { optimizedImage } from '../utils/image'
 
 export function ServicesPage() {
   const phoneHref = `tel:${contactDetails.phone.replace(/\s+/g, '')}`
@@ -19,10 +20,13 @@ export function ServicesPage() {
 
       <section className="section reveal">
         <div className="pest-gallery">
-          {servicePests.map((pest) => (
-            <article className="pest-showcase" key={pest.name}>
+          {servicePests.map((pest, index) => (
+            <article className="pest-showcase reveal" key={pest.name}>
               <div className="pest-showcase__image">
-                <img src={pest.image} alt={pest.alt} loading="lazy" />
+                <img src={optimizedImage(pest.image)} alt={pest.alt} loading="lazy" decoding="async" />
+                <span className="pest-showcase__count" aria-hidden="true">
+                  {String(index + 1).padStart(2, '0')}
+                </span>
               </div>
               <div className="pest-showcase__copy">
                 <span className="pest-showcase__label">{'label' in pest ? pest.label : 'ОБРАБОТКА И КОНТРОЛ'}</span>
@@ -46,10 +50,10 @@ export function ServicesPage() {
             готови да помогнем. Свържете се с нас още днес за консултация и професионална обработка.
           </p>
           <div className="button-row">
-            <a className="button button-primary" href={phoneHref}>
+            <a className="button button-light" href={phoneHref}>
               Обади се сега
             </a>
-            <Link className="button button-secondary" to="/kontakti">
+            <Link className="button button-ghost" to="/kontakti">
               Изпрати запитване
             </Link>
           </div>
