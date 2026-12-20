@@ -1,0 +1,531 @@
+/* =========================================================
+   Страница „Контакти“ — изолирани стилове
+   Използва токените от src/index.css (--red, --ink, --paper и др.)
+   ========================================================= */
+
+.page.contact-page {
+  gap: clamp(3rem, 6.5vw, 5.25rem);
+  padding-bottom: 0;
+}
+
+/* ---------- Hero ---------- */
+
+.contact-page .contact-hero {
+  position: relative;
+  overflow: hidden;
+  padding-block: clamp(0.75rem, 2vw, 1.5rem) clamp(2rem, 4vw, 3rem);
+  border-bottom: 1px solid var(--color-line);
+}
+
+.contact-hero__content {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  gap: 1rem;
+  max-width: 44rem;
+}
+
+.contact-page .contact-hero__content h1 {
+  margin: 0;
+  max-width: 14ch;
+  color: var(--color-text-strong);
+  font-family: var(--font-heading);
+  font-size: clamp(2.45rem, 5.4vw, 4.75rem);
+  line-height: 1.02;
+  letter-spacing: -0.04em;
+}
+
+.contact-page .contact-hero__content .lead {
+  margin: 0;
+  font-size: clamp(1.05rem, 1.5vw, 1.25rem);
+  line-height: 1.6;
+  color: var(--color-text);
+}
+
+.contact-hero__arcs {
+  position: absolute;
+  z-index: 0;
+  right: -3.5rem;
+  top: 50%;
+  width: clamp(14rem, 32vw, 25rem);
+  transform: translateY(-50%);
+  pointer-events: none;
+  opacity: 0.85;
+}
+
+.contact-hero__arc {
+  fill: none;
+  stroke-linecap: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: contact-arc-draw 1.8s var(--ease-out) 0.15s forwards;
+}
+
+.contact-hero__arc--ink {
+  stroke: rgba(17, 17, 17, 0.08);
+  stroke-width: 12;
+}
+
+.contact-hero__arc--red {
+  stroke: rgba(200, 15, 15, 0.15);
+  stroke-width: 12;
+  animation-delay: 0.35s;
+}
+
+.contact-hero__arc--thin {
+  stroke: rgba(200, 15, 15, 0.22);
+  stroke-width: 3;
+  animation-delay: 0.55s;
+}
+
+@keyframes contact-arc-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+/* ---------- Основна секция с контакти ---------- */
+
+.contact-section {
+  position: relative;
+}
+
+.contact-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.18fr);
+  gap: clamp(1.25rem, 2.8vw, 2rem);
+  align-items: stretch;
+}
+
+/* Тъмен брендиран панел */
+.contact-panel-dark {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 2.5rem;
+  padding: clamp(2rem, 4vw, 3.25rem);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  background:
+    radial-gradient(28rem 20rem at 100% 0%, rgba(200, 15, 15, 0.3), transparent 65%),
+    var(--ink);
+  color: var(--color-on-dark);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: var(--shadow-lift);
+}
+
+.contact-panel-dark::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+  background: linear-gradient(90deg, var(--red) 0%, var(--red-bright) 55%, rgba(255, 255, 255, 0.1) 100%);
+}
+
+.contact-panel-dark::after {
+  content: '';
+  position: absolute;
+  right: -5.5rem;
+  bottom: -6.5rem;
+  width: 17rem;
+  height: 17rem;
+  border-radius: 50%;
+  border: 2px solid rgba(200, 15, 15, 0.28);
+  pointer-events: none;
+}
+
+.contact-panel-dark__body {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  gap: 1.15rem;
+  align-content: start;
+}
+
+.contact-panel-dark__label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.7rem;
+  color: #ff6b60;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.contact-panel-dark__label::before {
+  content: '';
+  width: 2rem;
+  height: 2px;
+  background: currentColor;
+  flex: none;
+}
+
+.contact-page .contact-panel-dark h2 {
+  margin: 0;
+  color: #fff;
+  font-family: var(--font-heading);
+  font-size: clamp(2rem, 3.6vw, 3rem);
+  line-height: 1.06;
+  letter-spacing: -0.03em;
+}
+
+.contact-page .contact-panel-dark__text {
+  margin: 0;
+  max-width: 30ch;
+  font-size: clamp(1.02rem, 1.3vw, 1.15rem);
+  line-height: 1.65;
+  color: var(--color-on-dark);
+}
+
+.contact-panel-dark__accent {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.contact-panel-dark__accent span {
+  height: 4px;
+  border-radius: 999px;
+}
+
+.contact-panel-dark__accent span:nth-child(1) {
+  width: 3.5rem;
+  background: var(--red-bright);
+}
+
+.contact-panel-dark__accent span:nth-child(2) {
+  width: 1.25rem;
+  background: rgba(255, 255, 255, 0.35);
+}
+
+.contact-panel-dark__accent span:nth-child(3) {
+  width: 0.4rem;
+  background: rgba(255, 255, 255, 0.18);
+}
+
+/* Колоната с директните връзки tel: и mailto: */
+.contact-methods {
+  display: grid;
+  align-content: space-between;
+  gap: 1rem;
+}
+
+.contact-action {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: clamp(0.9rem, 2vw, 1.35rem);
+  min-height: 6.5rem;
+  padding: clamp(1.25rem, 2.6vw, 1.85rem) clamp(1.25rem, 2.6vw, 2rem);
+  border-radius: var(--radius);
+  background: #fff;
+  border: 1px solid var(--color-line);
+  box-shadow: var(--shadow-soft);
+  color: var(--color-text-strong);
+  text-decoration: none;
+  overflow: hidden;
+  transition:
+    transform 0.35s var(--ease-out),
+    box-shadow 0.35s ease,
+    border-color 0.35s ease,
+    background-color 0.35s ease;
+}
+
+.contact-action::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 4px;
+  background: var(--red);
+  transform: scaleY(0);
+  transform-origin: bottom;
+  transition: transform 0.35s var(--ease-out);
+}
+
+.contact-action--primary {
+  border-color: rgba(200, 15, 15, 0.2);
+}
+
+.contact-action--primary::before {
+  transform: scaleY(1);
+}
+
+.contact-action:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--shadow-lift);
+  border-color: rgba(200, 15, 15, 0.38);
+}
+
+.contact-action:hover::before {
+  transform: scaleY(1);
+}
+
+.contact-action:active {
+  transform: translateY(-1px) scale(0.992);
+}
+
+.contact-action:focus-visible {
+  outline: 3px solid var(--red);
+  outline-offset: 4px;
+  border-radius: var(--radius);
+}
+
+.contact-action__icon {
+  display: grid;
+  place-items: center;
+  width: clamp(3.25rem, 5vw, 4rem);
+  height: clamp(3.25rem, 5vw, 4rem);
+  border-radius: 1.05rem;
+  background: rgba(200, 15, 15, 0.08);
+  color: var(--red);
+  transition:
+    background-color 0.35s ease,
+    color 0.35s ease,
+    transform 0.4s var(--ease-out);
+}
+
+.contact-action--secondary .contact-action__icon {
+  background: rgba(17, 17, 17, 0.06);
+  color: var(--ink);
+}
+
+.contact-action__icon svg {
+  width: 1.65rem;
+  height: 1.65rem;
+}
+
+.contact-action:hover .contact-action__icon {
+  background: var(--red);
+  color: #fff;
+  transform: rotate(-6deg) scale(1.04);
+}
+
+.contact-action--secondary:hover .contact-action__icon {
+  background: var(--ink);
+  color: #fff;
+}
+
+.contact-action__copy {
+  display: grid;
+  gap: 0.3rem;
+  min-width: 0;
+}
+
+.contact-action__label {
+  color: var(--red);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.contact-action--secondary .contact-action__label {
+  color: var(--color-text-muted);
+}
+
+.contact-action__value {
+  color: var(--color-text-strong);
+  font-family: var(--font-heading);
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  transition: color 0.3s ease;
+}
+
+.contact-action__value--phone {
+  font-size: clamp(1.3rem, 2.3vw, 1.85rem);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.contact-action__value--email {
+  font-family: var(--font-body);
+  font-size: clamp(1rem, 1.55vw, 1.28rem);
+  letter-spacing: -0.015em;
+  overflow-wrap: anywhere;
+}
+
+.contact-action:hover .contact-action__value--phone {
+  color: var(--red);
+}
+
+.contact-action__arrow {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 50%;
+  border: 1px solid var(--color-line);
+  background: var(--paper);
+  color: var(--ink);
+  transition:
+    background-color 0.3s ease,
+    border-color 0.3s ease,
+    color 0.3s ease,
+    transform 0.35s var(--ease-out);
+}
+
+.contact-action__arrow svg {
+  width: 1.15rem;
+  height: 1.15rem;
+}
+
+.contact-action--primary .contact-action__arrow {
+  background: var(--red);
+  border-color: var(--red);
+  color: #fff;
+}
+
+.contact-action:hover .contact-action__arrow {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: #fff;
+  transform: translate(3px, -3px);
+}
+
+.contact-action--primary:hover .contact-action__arrow {
+  background: var(--ink);
+  border-color: var(--ink);
+}
+
+/* Статична бележка */
+.contact-page .contact-disclaimer {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.7rem;
+  margin: 0.25rem 0 0;
+  padding: 0.95rem 1.15rem;
+  border-radius: var(--radius-sm);
+  background: var(--paper-2);
+  border: 1px solid var(--color-line);
+  color: var(--color-text);
+  font-size: 0.92rem;
+  line-height: 1.5;
+}
+
+.contact-disclaimer svg {
+  flex: none;
+  width: 1.15rem;
+  height: 1.15rem;
+  margin-top: 0.15rem;
+  color: var(--color-text-muted);
+}
+
+/* ---------- Карта в края на страницата ---------- */
+
+.contact-page .service-area {
+  margin-top: clamp(0.5rem, 2vw, 1.5rem);
+}
+
+/* ---------- Адаптивност ---------- */
+
+@media (max-width: 920px) {
+  .contact-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .contact-hero__arcs {
+    right: -4.5rem;
+    opacity: 0.55;
+  }
+
+  .contact-panel-dark {
+    gap: 2rem;
+  }
+
+  .contact-page .contact-panel-dark__text {
+    max-width: 44ch;
+  }
+}
+
+@media (max-width: 640px) {
+  .page.contact-page {
+    gap: 2.5rem;
+    padding-bottom: 0;
+  }
+
+  .contact-hero__arcs {
+    display: none;
+  }
+
+  .contact-panel-dark {
+    padding: 1.75rem 1.4rem;
+    border-radius: var(--radius);
+  }
+
+  .contact-panel-dark::after {
+    width: 12rem;
+    height: 12rem;
+    right: -4rem;
+    bottom: -4.5rem;
+  }
+
+  .contact-action {
+    grid-template-columns: auto minmax(0, 1fr);
+    min-height: 5.5rem;
+    padding: 1.1rem 0.95rem 1.1rem 1.1rem;
+    gap: 0.75rem;
+  }
+
+  .contact-action__icon {
+    width: 2.75rem;
+    height: 2.75rem;
+    border-radius: 0.85rem;
+  }
+
+  .contact-action__icon svg {
+    width: 1.3rem;
+    height: 1.3rem;
+  }
+
+  .contact-action__arrow {
+    display: none;
+  }
+
+  .contact-action__value--phone {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  .contact-action__value--email {
+    font-size: clamp(0.84rem, 3.85vw, 1rem);
+    letter-spacing: -0.02em;
+  }
+
+  .contact-page .contact-disclaimer {
+    padding: 0.85rem 1rem;
+    font-size: 0.88rem;
+  }
+}
+
+/* ---------- Намалено движение ---------- */
+
+@media (prefers-reduced-motion: reduce) {
+  .contact-hero__arc {
+    stroke-dashoffset: 0;
+    animation: none;
+  }
+
+  .contact-action,
+  .contact-action__icon,
+  .contact-action__arrow,
+  .contact-action::before {
+    transition: none;
+  }
+
+  .contact-action:hover,
+  .contact-action:active,
+  .contact-action:hover .contact-action__icon,
+  .contact-action:hover .contact-action__arrow {
+    transform: none;
+  }
+}
