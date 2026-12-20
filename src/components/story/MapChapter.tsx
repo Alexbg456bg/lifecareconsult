@@ -65,7 +65,11 @@ export function MapChapter({ copy, caption }: { copy: ReactNode; caption: ReactN
       <div ref={trackRef} className="story-map__track">
         <div className="story-map__stage">
           <div className="story-map__copy">{copy}</div>
-          <figure className="story-map__figure">
+          {/* Описанието за екранни четци от старата 2D карта (изтрития ServiceAreaMap), дословно. */}
+          <figure className="story-map__figure" aria-describedby="service-map-desc">
+            <p id="service-map-desc" className="visually-hidden">
+              Схематична карта на областите в Северна България. Област Плевен е отбелязана в червено като район на работа.
+            </p>
             {near ? (
               <Suspense fallback={<div className="map3d" />}>
                 <MapStage3D progressRef={progressRef} reducedMotion={reducedMotion} active={active} />

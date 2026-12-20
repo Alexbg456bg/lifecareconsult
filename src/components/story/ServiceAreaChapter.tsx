@@ -1,7 +1,7 @@
 import { MapChapter } from './MapChapter'
 
 /**
- * Глава 5 с текстовете за района на работа (дословно от ServiceAreaMap).
+ * Глава 5 с текстовете за района на работа (дословно от старата 2D карта ServiceAreaMap, вече изтрита).
  * Ползва се на началната страница и в „Контакти“.
  */
 export function ServiceAreaChapter() {
