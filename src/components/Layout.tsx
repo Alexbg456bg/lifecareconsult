@@ -1,4 +1,4 @@
-import { useEffect, useState, type CSSProperties } from 'react'
+import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { NavLink, Outlet, useLocation } from 'react-router-dom'
 import { contactDetails } from '../data/siteContent'
 import { useReveal } from '../hooks/useReveal'
@@ -39,7 +39,7 @@ function BrandLogo() {
       ) : (
         <img
           className="brand-logo"
-          src="/logo.png"
+          src="/logo-192.png"
           alt="Професионални ДДД услуги лого"
           width="56"
           height="56"
@@ -56,6 +56,9 @@ export function Layout() {
   const [menuPath, setMenuPath] = useState<string | null>(null)
   const [isScrolled, setIsScrolled] = useState(false)
   const menuOpen = menuPath === location.pathname
+  const isContactPage = location.pathname === '/kontakti'
+  const toggleRef = useRef<HTMLButtonElement>(null)
+  const menuRef = useRef<HTMLDivElement>(null)
   const closeMenu = () => setMenuPath(null)
 
   useReveal(location.pathname)
@@ -84,15 +87,21 @@ export function Layout() {
       return
     }
 
+    // Фокусът влиза в менюто; останалата страница е inert, затова Tab остава в хедъра и менюто.
+    // Изчаква менюто да стане видимо (иначе браузърът отказва фокуса).
+    const focusTimer = window.setTimeout(() => menuRef.current?.querySelector<HTMLElement>('a')?.focus(), 60)
+
     const onKey = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
         setMenuPath(null)
+        toggleRef.current?.focus()
       }
     }
 
     window.addEventListener('keydown', onKey)
 
     return () => {
+      window.clearTimeout(focusTimer)
       window.removeEventListener('keydown', onKey)
       document.body.classList.remove('menu-is-open')
     }
@@ -133,6 +142,7 @@ export function Layout() {
         </a>
 
         <button
+          ref={toggleRef}
           type="button"
           className={`menu-toggle${menuOpen ? ' menu-toggle--open' : ''}`}
           aria-expanded={menuOpen}
@@ -146,7 +156,12 @@ export function Layout() {
         </button>
       </header>
 
-      <div id="mobile-menu" className={`mobile-menu${menuOpen ? ' mobile-menu--open' : ''}`} hidden={!menuOpen}>
+      <div
+        id="mobile-menu"
+        ref={menuRef}
+        className={`mobile-menu${menuOpen ? ' mobile-menu--open' : ''}`}
+        inert={!menuOpen}
+      >
         <nav className="mobile-menu__panel" aria-label="Мобилна навигация">
           {navItems.map((item, index) => (
             <NavLink
@@ -157,7 +172,7 @@ export function Layout() {
               style={{ '--i': index } as CSSProperties}
               className={({ isActive }) => `mobile-menu__link${isActive ? ' mobile-menu__link--active' : ''}`}
             >
-              <span className="mobile-menu__index">0{index + 1}</span>
+              <span className="mobile-menu__index" aria-hidden="true">0{index + 1}</span>
               {item.label}
             </NavLink>
           ))}
@@ -168,11 +183,11 @@ export function Layout() {
         </nav>
       </div>
 
-      <div id="main-content" className="route-view" key={location.pathname} tabIndex={-1}>
+      <div id="main-content" className="route-view" key={location.pathname} tabIndex={-1} inert={menuOpen}>
         <Outlet />
       </div>
 
-      <footer className="footer">
+      <footer className="footer" inert={menuOpen}>
         <div className="footer__inner">
           <section className="footer__column footer__column--company" aria-labelledby="footer-company">
             <div className="footer__brand">
@@ -216,16 +231,19 @@ export function Layout() {
         </div>
       </footer>
 
-      <div className="mobile-action-bar">
-        <a className="mobile-action mobile-action--primary" href={phoneHref}>
-          <PhoneIcon />
-          Обади се
-        </a>
-        <a className="mobile-action" href={`mailto:${contactDetails.email}`}>
-          <MailIcon />
-          Имейл
-        </a>
-      </div>
+      {/* На „Контакти“ големите бутони за телефон и имейл са на екрана — лентата би ги дублирала. */}
+      {!isContactPage && (
+        <div className="mobile-action-bar" inert={menuOpen}>
+          <a className="mobile-action mobile-action--primary" href={phoneHref}>
+            <PhoneIcon />
+            Обади се
+          </a>
+          <a className="mobile-action" href={`mailto:${contactDetails.email}`}>
+            <MailIcon />
+            Имейл
+          </a>
+        </div>
+      )}
     </div>
   )
 }

@@ -2,7 +2,7 @@ import { Link } from 'react-router-dom'
 
 import { ServiceAreaMap } from '../components/ServiceAreaMap'
 import { contactDetails, featuredPests } from '../data/siteContent'
-import { optimizedImage } from '../utils/image'
+import { localSrcSet, optimizedImage } from '../utils/image'
 
 const trustBadges = ['Бърза реакция', 'За дом и бизнес', 'Безопасна обработка']
 
@@ -131,6 +131,8 @@ export function HomePage() {
           <div className="home-hero__frame">
             <img
               src="/about-hero-ddd.jpeg"
+              srcSet={localSrcSet('/about-hero-ddd.jpeg')}
+              sizes="(max-width: 920px) 100vw, 46vw"
               alt="ДДД специалист със защитно оборудване при обработка на обект"
               width="1536"
               height="1024"
@@ -180,7 +182,7 @@ export function HomePage() {
             <article className="glass-card home-service-card" key={service.title}>
               <div className="home-service-card__top">
                 <span className="home-service-card__icon">{serviceIcons[index]}</span>
-                <span className="home-service-card__mark">0{index + 1}</span>
+                <span className="home-service-card__mark" aria-hidden="true">0{index + 1}</span>
               </div>
               <h3>{service.title}</h3>
               <p>{service.text}</p>

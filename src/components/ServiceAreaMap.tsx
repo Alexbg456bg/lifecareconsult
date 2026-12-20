@@ -5,6 +5,12 @@ const ACTIVE_ID = 'BG-15' // област Плевен
 
 const active = northRegions.find((region) => region.id === ACTIVE_ID)!
 
+// Ръчни отмествания за етикети, чийто център пада твърде близо до граница.
+const LABEL_OFFSET: Record<string, [number, number]> = {
+  'BG-18': [-16, 6], // Русе
+  'BG-17': [10, 16], // Разград
+}
+
 type ServiceAreaMapProps = {
   headingLevel?: 'h2' | 'h3'
 }
@@ -76,8 +82,8 @@ export function ServiceAreaMap({ headingLevel = 'h2' }: ServiceAreaMapProps) {
               .map((region, index) => (
                 <text
                   key={region.id}
-                  x={region.cx}
-                  y={region.cy}
+                  x={region.cx + (LABEL_OFFSET[region.id]?.[0] ?? 0)}
+                  y={region.cy + (LABEL_OFFSET[region.id]?.[1] ?? 0)}
                   className="map-label"
                   style={{ '--i': index } as CSSProperties}
                 >
