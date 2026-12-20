@@ -3,6 +3,8 @@ import { Link } from 'react-router-dom'
 import { ServiceAreaMap } from '../components/ServiceAreaMap'
 import { BaitStationIcon } from '../components/ddd/BaitStationIcon'
 import { SiteProtectionBlueprint } from '../components/ddd/SiteProtectionBlueprint'
+import { InspectionHero } from '../components/story/InspectionHero'
+import { ShieldChapter } from '../components/story/ShieldChapter'
 import { contactDetails, featuredPests } from '../data/siteContent'
 import { localSrcSet, optimizedImage } from '../utils/image'
 
@@ -99,7 +101,8 @@ export function HomePage() {
 
   return (
     <main className="page page-home">
-      <section className="home-hero">
+      {/* Глава 1 „Огледът“ */}
+      <InspectionHero>
         <svg className="hero-arcs" viewBox="0 0 600 600" aria-hidden="true">
           <path pathLength={1} className="hero-arc hero-arc--ink" d="M120 470A240 240 0 0 1 300 60" />
           <path pathLength={1} className="hero-arc hero-arc--red" d="M300 60a240 240 0 0 1 120 440" />
@@ -145,7 +148,19 @@ export function HomePage() {
             <strong>Безопасно. Прецизно. Навреме.</strong>
           </figcaption>
         </figure>
-      </section>
+      </InspectionHero>
+
+      {/* Глава 2 „Щитът“ — трите части водят към трите услуги */}
+      <ShieldChapter
+        heading={
+          <>
+            <p className="eyebrow eyebrow--light">Основни услуги</p>
+            <h2>Три основни решения.</h2>
+          </>
+        }
+        services={mainServices}
+        icons={serviceIcons}
+      />
 
       <div className="service-ticker" aria-hidden="true">
         <div className="service-ticker__track">
@@ -173,23 +188,8 @@ export function HomePage() {
         </div>
       </section>
 
+      {/* Глава 3 „Чертежът“ (Antigravity) — засега съществуващата схема */}
       <section className="section reveal">
-        <div className="section-heading">
-          <p className="eyebrow">Основни услуги</p>
-          <h2>Три основни решения.</h2>
-        </div>
-        <div className="home-services-grid stagger">
-          {mainServices.map((service, index) => (
-            <article className="glass-card home-service-card" key={service.title}>
-              <div className="home-service-card__top">
-                <span className="home-service-card__icon">{serviceIcons[index]}</span>
-                <span className="home-service-card__mark" aria-hidden="true">0{index + 1}</span>
-              </div>
-              <h3>{service.title}</h3>
-              <p>{service.text}</p>
-            </article>
-          ))}
-        </div>
         <SiteProtectionBlueprint services={mainServices} />
       </section>
 

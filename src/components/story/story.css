@@ -1,0 +1,524 @@
+/* =========================================================
+   V2 „От огледа до защитата“ — глави 1 и 2 (Claude Code)
+   ========================================================= */
+
+/* ---------- Глава 1: Огледът ---------- */
+
+.story-inspect {
+  --pest: #3d3633;
+  margin-inline: calc(50% - 50vw);
+  margin-inline: calc(50% - 50cqw);
+  margin-top: calc(-1 * (var(--topbar-height) + clamp(2rem, 5vw, 4rem)));
+  padding: calc(var(--topbar-height) + clamp(2rem, 5vw, 4rem)) max(var(--gutter), calc(50vw - var(--content) / 2))
+    clamp(3rem, 7vw, 5.5rem);
+  padding-inline: max(var(--gutter), calc(50cqw - var(--content) / 2));
+  min-height: 100svh;
+  overflow: hidden;
+  isolation: isolate;
+  background:
+    radial-gradient(60rem 40rem at 85% 10%, rgba(200, 15, 15, 0.12), transparent 60%),
+    var(--ink);
+  color: var(--color-on-dark);
+}
+
+.story-inspect .home-hero__copy h1 {
+  color: var(--paper);
+}
+
+.story-inspect .home-hero__copy .lead {
+  color: var(--color-on-dark-muted);
+}
+
+.story-inspect .eyebrow {
+  color: #ff5a4f;
+}
+
+.story-inspect .home-trust-badges span {
+  background: rgba(255, 255, 255, 0.07);
+  border-color: rgba(255, 255, 255, 0.16);
+  color: var(--color-on-dark);
+}
+
+.story-inspect .button-secondary {
+  background: transparent;
+  color: var(--paper);
+  border-color: rgba(255, 255, 255, 0.4);
+}
+
+.story-inspect .button-secondary:hover {
+  border-color: var(--paper);
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.story-inspect .hero-arc--ink {
+  stroke: rgba(247, 243, 239, 0.06);
+}
+
+.story-inspect .hero-arc--red {
+  stroke: rgba(200, 15, 15, 0.22);
+}
+
+/* Силуетите: под воала, виждат се само в лъча на фенерчето. */
+.story-inspect__pests,
+.story-inspect__marks {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.story-inspect__pests {
+  z-index: 0;
+}
+
+.story-inspect__marks {
+  z-index: 3;
+}
+
+.story-pest,
+.story-mark {
+  position: absolute;
+  width: var(--size, 4rem);
+  aspect-ratio: 1;
+  rotate: var(--rot, 0deg);
+}
+
+.story-pest svg {
+  width: 100%;
+  height: 100%;
+  fill: var(--pest);
+}
+
+.story-pest__legs {
+  fill: none;
+  stroke: var(--pest);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.story-pest--roach {
+  --size: 4.4rem;
+  --rot: 28deg;
+  left: 45%;
+  top: calc(var(--topbar-height) + 1.5rem);
+}
+
+.story-pest--ant {
+  --size: 3rem;
+  --rot: -32deg;
+  left: 3%;
+  bottom: 5%;
+}
+
+.story-pest--mouse {
+  --size: 5.6rem;
+  --rot: -4deg;
+  left: 38%;
+  bottom: 3%;
+}
+
+/* Червен мерник около намерения силует (над воала). */
+.story-mark svg {
+  position: absolute;
+  inset: -30%;
+  width: 160%;
+  height: 160%;
+  fill: none;
+  stroke: var(--red-bright);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  rotate: calc(-1 * var(--rot, 0deg));
+}
+
+.story-mark circle {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  transition: stroke-dashoffset 0.9s var(--ease-out);
+}
+
+.story-mark path {
+  opacity: 0;
+  transition: opacity 0.5s ease 0.4s;
+}
+
+.story-mark.is-found circle {
+  stroke-dashoffset: 0;
+}
+
+.story-mark.is-found path {
+  opacity: 1;
+}
+
+.story-mark.is-found {
+  animation: story-mark-pulse 1.4s var(--ease-out) 1;
+}
+
+@keyframes story-mark-pulse {
+  0% {
+    scale: 0.7;
+  }
+  60% {
+    scale: 1.08;
+  }
+  100% {
+    scale: 1;
+  }
+}
+
+/* Воалът: тъмнина с „дупка“ на мястото на лъча. Активен само след като JS е готов. */
+.story-inspect__veil {
+  display: none;
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  background: radial-gradient(
+    circle var(--br, 230px) at var(--bx, 30%) var(--by, 40%),
+    rgba(17, 17, 17, 0) 0%,
+    rgba(17, 17, 17, 0) 28%,
+    rgba(17, 17, 17, var(--veil, 0.97)) 100%
+  );
+}
+
+.story-inspect__veil::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    circle calc(var(--br, 230px) * 0.9) at var(--bx, 30%) var(--by, 40%),
+    rgba(255, 238, 215, 0.13),
+    rgba(255, 238, 215, 0) 70%
+  );
+  mix-blend-mode: screen;
+}
+
+.story-inspect.is-armed .story-inspect__veil {
+  display: block;
+}
+
+.story-inspect.is-armed:not(.is-lit) .home-hero__visual,
+.story-inspect.is-armed:not(.is-lit) .home-hero__copy {
+  /* докато е тъмно, reveal анимацията не е нужна — показва се чрез лъча */
+  opacity: 1;
+  transform: none;
+}
+
+.story-inspect.is-static .story-inspect__veil {
+  display: none;
+}
+
+/* ---------- Горна лента над тъмния hero ---------- */
+
+.topbar--over-dark:not(.topbar--menu) {
+  background: rgba(17, 17, 17, 0.55);
+}
+
+.topbar--over-dark:not(.topbar--menu) .brand-copy strong,
+.topbar--over-dark:not(.topbar--menu) .main-nav__link:not(.main-nav__link--active) {
+  color: var(--paper);
+}
+
+.topbar--over-dark:not(.topbar--menu) .brand-copy span {
+  color: var(--color-on-dark-muted);
+}
+
+.topbar--over-dark:not(.topbar--menu) .header-cta {
+  background: var(--red);
+}
+
+/* ---------- Глава 2: Щитът ---------- */
+
+.story-shield {
+  --p: 0;
+  position: relative;
+  margin-inline: calc(50% - 50vw);
+  margin-inline: calc(50% - 50cqw);
+  /* слепва се с тъмния hero — без светлия отстъп между секциите */
+  margin-top: calc(-1 * clamp(4rem, 9vw, 7.5rem));
+  background: linear-gradient(180deg, var(--ink) 0%, var(--ink-2) 55%, var(--ink) 100%);
+  color: var(--color-on-dark);
+}
+
+.story-shield h2,
+.story-shield h3 {
+  color: var(--paper);
+}
+
+.story-shield__track {
+  position: relative;
+  height: 320vh;
+}
+
+.story-shield__stage {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100svh;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: 0.5rem;
+  padding: calc(var(--topbar-height) + 1.25rem) max(var(--gutter), calc(50vw - var(--content) / 2)) 1.5rem;
+  padding-inline: max(var(--gutter), calc(50cqw - var(--content) / 2));
+  overflow: hidden;
+}
+
+.story-shield__heading {
+  position: relative;
+  z-index: 2;
+  justify-items: center;
+  max-width: none;
+  text-align: center;
+}
+
+.story-shield__canvas {
+  position: relative;
+  min-height: 0;
+  height: 100%;
+}
+
+.story-shield__gl {
+  position: absolute !important;
+  inset: 0;
+}
+
+.story-shield__glow {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: min(44rem, 90vw);
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 236, 214, 0.16) 0%, rgba(200, 15, 15, 0.12) 38%, transparent 68%);
+  opacity: calc(0.35 + var(--p) * 0.65);
+  pointer-events: none;
+}
+
+.story-shield__picture {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  height: 82%;
+  max-width: 92%;
+  translate: -50% -50%;
+}
+
+.story-shield__picture polygon {
+  transition: transform 0.6s var(--ease-out);
+}
+
+/* Карти на услугите — появяват се, когато щитът се раздели. */
+.story-shield__cards {
+  position: absolute;
+  inset: calc(var(--topbar-height) + 1rem) max(var(--gutter), calc(50cqw - var(--content) / 2)) 1.5rem;
+  z-index: 3;
+  pointer-events: none;
+}
+
+.story-shield__card {
+  --o: clamp(0, calc((var(--p) - 0.76 - var(--i) * 0.035) * 9), 1);
+  position: absolute;
+  display: grid;
+  gap: 0.55rem;
+  width: min(19rem, 27vw);
+  padding: 1.15rem 1.25rem 1.25rem;
+  border-radius: var(--radius);
+  background: rgba(27, 25, 24, 0.78);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  color: var(--color-on-dark-muted);
+  text-decoration: none;
+  pointer-events: auto;
+  opacity: var(--o);
+  translate: 0 calc((1 - var(--o)) * 1.5rem);
+  transition:
+    border-color 0.35s ease,
+    background-color 0.35s ease;
+}
+
+.story-shield__card:hover,
+.story-shield__card:focus-visible {
+  border-color: var(--red-bright);
+  background: rgba(27, 25, 24, 0.94);
+}
+
+.story-shield__card h3 {
+  margin: 0;
+  font-size: 1.4rem;
+}
+
+.story-shield__card p {
+  margin: 0;
+  font-size: 0.95rem;
+  line-height: 1.5;
+}
+
+.story-shield__card-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.story-shield__card .home-service-card__icon {
+  width: 3rem;
+  height: 3rem;
+  border-radius: 0.9rem;
+  background: rgba(200, 15, 15, 0.16);
+  color: #ff5a4f;
+}
+
+.story-shield__card .home-service-card__icon svg {
+  width: 1.8rem;
+  height: 1.8rem;
+}
+
+.story-shield__card-mark {
+  color: rgba(247, 243, 239, 0.18);
+  font-family: var(--font-heading);
+  font-size: 2.4rem;
+  font-weight: 700;
+  line-height: 0.8;
+}
+
+.story-shield__card-arrow {
+  justify-self: end;
+  color: var(--red-bright);
+  font-size: 1.2rem;
+  transition: translate 0.3s var(--ease-out);
+}
+
+.story-shield__card:hover .story-shield__card-arrow {
+  translate: 4px 0;
+}
+
+/* Лявата част — Дезинфекция, дясната — Дезинсекция, долната — Дератизация. */
+.story-shield__card--left {
+  left: 0;
+  top: 16%;
+  border-left: 3px solid var(--paper);
+}
+
+.story-shield__card--right {
+  right: 0;
+  top: 16%;
+  border-right: 3px solid var(--red);
+}
+
+.story-shield__card--bottom {
+  left: 50%;
+  bottom: 0;
+  width: min(31rem, 46vw);
+  margin-left: calc(min(31rem, 46vw) / -2);
+  grid-template-columns: auto minmax(0, 1fr);
+  column-gap: 1rem;
+  row-gap: 0.3rem;
+  padding-right: 3rem;
+  border-bottom: 3px solid var(--red);
+}
+
+.story-shield__card--bottom .story-shield__card-top {
+  grid-row: span 2;
+  align-self: start;
+}
+
+.story-shield__card--bottom .story-shield__card-mark {
+  display: none;
+}
+
+.story-shield__card--bottom .story-shield__card-arrow {
+  position: absolute;
+  right: 1.25rem;
+  bottom: 1rem;
+}
+
+.story-shield:not([data-split='true']) .story-shield__stage .story-shield__card {
+  visibility: hidden;
+}
+
+/* Телефон: по-къса писта; картите са след сцената, в нормалния поток. */
+.story-shield.is-compact .story-shield__track {
+  height: 230vh;
+}
+
+.story-shield.is-compact .story-shield__cards {
+  position: static;
+  display: grid;
+  gap: 0.85rem;
+  padding: 0 var(--gutter) clamp(3rem, 10vw, 4.5rem);
+}
+
+.story-shield.is-compact .story-shield__card {
+  position: static;
+  width: auto;
+  opacity: 1;
+  translate: none;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-left: 3px solid var(--red);
+}
+
+.story-shield.is-compact .story-shield__card--bottom {
+  margin-left: 0;
+  grid-template-columns: none;
+  padding-right: 1.25rem;
+}
+
+.story-shield.is-compact .story-shield__card--bottom .story-shield__card-top {
+  grid-row: auto;
+}
+
+.story-shield.is-compact .story-shield__card--bottom .story-shield__card-mark {
+  display: block;
+}
+
+.story-shield.is-compact .story-shield__card--bottom .story-shield__card-arrow {
+  position: static;
+}
+
+.story-shield.is-compact .story-shield__card--left {
+  border-left-color: var(--paper);
+}
+
+/* Статична картина при „намалено движение“: без писта и без закачане. */
+.story-shield.is-static .story-shield__track {
+  height: auto;
+}
+
+.story-shield.is-static .story-shield__stage {
+  position: relative;
+  height: auto;
+  min-height: min(100svh, 52rem);
+}
+
+.story-shield.is-static .story-shield__canvas {
+  min-height: 26rem;
+}
+
+.story-shield.is-static .story-shield__card {
+  opacity: 1;
+  translate: none;
+}
+
+@media (max-width: 920px) {
+  .story-pest--roach {
+    left: auto;
+    right: 6%;
+    top: calc(var(--topbar-height) + 0.5rem);
+    --size: 3.4rem;
+  }
+
+  .story-pest--ant {
+    left: auto;
+    right: 10%;
+    bottom: auto;
+    top: 38%;
+    --size: 2.4rem;
+  }
+
+  .story-pest--mouse {
+    left: 6%;
+    bottom: auto;
+    top: min(34rem, 66svh);
+    --size: 4.2rem;
+  }
+}

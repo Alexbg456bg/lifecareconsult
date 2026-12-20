@@ -55,6 +55,8 @@ export function Layout() {
   // Менюто е отворено само за пътя, на който е отворено — при смяна на страницата се затваря само.
   const [menuPath, setMenuPath] = useState<string | null>(null)
   const [isScrolled, setIsScrolled] = useState(false)
+  // Над тъмните глави (data-topbar="dark") лентата става тъмна, за да не стои като светло петно.
+  const [overDark, setOverDark] = useState(false)
   const menuOpen = menuPath === location.pathname
   const isContactPage = location.pathname === '/kontakti'
   const toggleRef = useRef<HTMLButtonElement>(null)
@@ -66,15 +68,27 @@ export function Layout() {
   useEffect(() => {
     const onScroll = () => {
       setIsScrolled(window.scrollY > 16)
+      const line = 40
+      setOverDark(
+        Array.from(document.querySelectorAll('[data-topbar="dark"]')).some((node) => {
+          const box = node.getBoundingClientRect()
+          return box.top <= line && box.bottom >= line
+        }),
+      )
       const max = document.documentElement.scrollHeight - window.innerHeight
       document.documentElement.style.setProperty('--scroll-progress', String(max > 0 ? window.scrollY / max : 0))
     }
 
     onScroll()
     window.addEventListener('scroll', onScroll, { passive: true })
+    // Страницата се сменя без скрол — проверката се повтаря след рендера на новия път.
+    const frame = window.requestAnimationFrame(onScroll)
 
-    return () => window.removeEventListener('scroll', onScroll)
-  }, [])
+    return () => {
+      window.removeEventListener('scroll', onScroll)
+      window.cancelAnimationFrame(frame)
+    }
+  }, [location.pathname])
 
   useEffect(() => {
     window.scrollTo({ top: 0, left: 0, behavior: 'instant' })
@@ -114,7 +128,9 @@ export function Layout() {
       </a>
       <div className="scroll-progress" aria-hidden="true" />
 
-      <header className={`topbar${isScrolled ? ' topbar--scrolled' : ''}${menuOpen ? ' topbar--menu' : ''}`}>
+      <header
+        className={`topbar${isScrolled ? ' topbar--scrolled' : ''}${overDark ? ' topbar--over-dark' : ''}${menuOpen ? ' topbar--menu' : ''}`}
+      >
         <NavLink className="brand" to="/" onClick={closeMenu}>
           <BrandLogo />
           <span className="brand-copy">
