@@ -1,7 +1,8 @@
-import { useEffect, useRef, type ReactNode } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 
+import { SiteProtectionBlueprint, type BlueprintService } from '../ddd/SiteProtectionBlueprint'
 import './story.css'
 import { REDUCED_MOTION_QUERY, useMediaQuery } from '../../hooks/useMediaQuery'
 
@@ -12,8 +13,8 @@ gsap.registerPlugin(ScrollTrigger)
  * от план отгоре към изометричен изглед, а при скрол се сменят трите услуги
  * (Дезинфекция → Дезинсекция → Дератизация). Етикетите на зоните „застават“ изправени.
  *
- * Схемата се подава като children и не се променя — завъртането е само с CSS (story.css),
- * а смяната на услугата натиска нейните табове (докато компонентът няма управляван режим).
+ * Схемата е управлявана отвън (activeIndex / onActiveIndexChange); завъртането е само с CSS
+ * (story.css), а изправянето на етикетите и кутиите — чрез --blueprint-upright.
  * На телефон и при „намалено движение“ главата не се закача: само завъртане / статичен изглед.
  */
 
@@ -21,7 +22,8 @@ const COMPACT_QUERY = '(max-width: 760px)'
 /** Граници на фазите по скрола: под 0.42 — услуга 1, под 0.7 — услуга 2, иначе — услуга 3. */
 const PHASES = [0.42, 0.7]
 
-export function PlanChapter({ children }: { children: ReactNode }) {
+export function PlanChapter({ services }: { services: BlueprintService[] }) {
+  const [activeIndex, setActiveIndex] = useState(0)
   const reducedMotion = useMediaQuery(REDUCED_MOTION_QUERY)
   const compact = useMediaQuery(COMPACT_QUERY)
   const sectionRef = useRef<HTMLElement>(null)
@@ -51,15 +53,12 @@ export function PlanChapter({ children }: { children: ReactNode }) {
       return () => trigger.kill()
     }
 
+    // Услугата се сменя само когато скролът премине границата на фаза — ръчният избор остава до следващата.
     let phase = -1
     const selectPhase = (next: number) => {
       if (next === phase) return
-      const previous = phase
       phase = next
-      // При първото пускане не натискаме, ако вече е избрана правилната услуга.
-      const tabs = section.querySelectorAll<HTMLButtonElement>('.blueprint__tab')
-      const tab = tabs[next]
-      if (tab && (previous !== -1 || tab.getAttribute('aria-selected') !== 'true')) tab.click()
+      setActiveIndex(next)
     }
 
     setTilt(0)
@@ -83,7 +82,7 @@ export function PlanChapter({ children }: { children: ReactNode }) {
     <section ref={sectionRef} className={`story-plan${pinned ? ' is-pinned' : ''}`}>
       <div ref={trackRef} className="story-plan__track">
         <div className="story-plan__stage">
-          {children}
+          <SiteProtectionBlueprint services={services} activeIndex={activeIndex} onActiveIndexChange={setActiveIndex} />
           {pinned && (
             <div className="story-plan__progress" aria-hidden="true">
               <span />

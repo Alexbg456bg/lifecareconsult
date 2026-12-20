@@ -631,9 +631,9 @@
   }
 }
 
-/* Етикетът „Плевен“ се вдига над кацналия щит (етикетите са на MapScene3D; тук само отместване). */
-.story-map .map3d__label--active {
-  translate: 0 -2.6rem;
+/* Етикетът „Плевен“ се вдига над кацналия щит (договорената променлива в map3d.css). */
+.story-map {
+  --map3d-pin-label-lift: 2.6rem;
 }
 
 /* ---------- Глава 3: Чертежът (схемата е на Antigravity — тук само 3D завъртане) ---------- */
@@ -681,15 +681,11 @@
   will-change: transform;
 }
 
-.story-plan .blueprint__labels {
-  transform-style: preserve-3d;
-}
-
-/* Етикетите на зоните „застават“ изправени към зрителя. */
-.story-plan .blueprint__zone-label {
-  transform: translate(-50%, -50%) rotateZ(calc(var(--tilt) * 40deg)) rotateX(calc(var(--tilt) * -56deg))
+/* Етикетите на зоните и кутиите за дератизация „застават“ изправени към зрителя
+   (--blueprint-upright е договорената променлива в blueprint.css). */
+.story-plan .blueprint {
+  --blueprint-upright: rotateZ(calc(var(--tilt) * 40deg)) rotateX(calc(var(--tilt) * -56deg))
     translateY(calc(var(--tilt) * -0.8rem));
-  box-shadow: 0 calc(var(--tilt) * 8px) calc(var(--tilt) * 14px) rgba(17, 17, 17, calc(var(--tilt) * 0.16));
 }
 
 /* Три сегмента за трите услуги, пълнят се със скрола. */

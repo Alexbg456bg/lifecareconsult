@@ -1,7 +1,6 @@
 import { Link } from 'react-router-dom'
 
 import { BaitStationIcon } from '../components/ddd/BaitStationIcon'
-import { SiteProtectionBlueprint } from '../components/ddd/SiteProtectionBlueprint'
 import { InspectionHero } from '../components/story/InspectionHero'
 import { MapChapter } from '../components/story/MapChapter'
 import { PlanChapter } from '../components/story/PlanChapter'
@@ -174,9 +173,7 @@ export function HomePage() {
       </div>
 
       {/* Глава 3 „Чертежът“ — схемата на Antigravity се завърта в изометричен изглед при скрол */}
-      <PlanChapter>
-        <SiteProtectionBlueprint services={mainServices} />
-      </PlanChapter>
+      <PlanChapter services={mainServices} />
 
       {/* Глава 4 „Процесът“ */}
       <section className="section section--dark reveal">
