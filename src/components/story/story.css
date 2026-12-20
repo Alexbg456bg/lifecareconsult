@@ -635,3 +635,79 @@
 .story-map .map3d__label--active {
   translate: 0 -2.6rem;
 }
+
+/* ---------- Глава 3: Чертежът (схемата е на Antigravity — тук само 3D завъртане) ---------- */
+
+.story-plan {
+  --tilt: 0;
+  --plan-p: 0;
+  position: relative;
+}
+
+.story-plan.is-pinned .story-plan__track {
+  height: 300vh;
+}
+
+.story-plan.is-pinned .story-plan__stage {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100svh;
+  display: grid;
+  align-content: center;
+  gap: 1.25rem;
+  padding-top: calc(var(--topbar-height) + 0.75rem);
+  padding-bottom: 1rem;
+}
+
+/* Изометричен изглед: ортографско завъртане (без перспектива), както при технически чертеж. */
+.story-plan .blueprint__stage {
+  overflow: visible;
+  transform-style: preserve-3d;
+  transform: rotateX(calc(var(--tilt) * 56deg)) rotateZ(calc(var(--tilt) * -40deg)) scale(calc(1 - var(--tilt) * 0.18));
+  box-shadow:
+    calc(var(--tilt) * 3px) calc(var(--tilt) * 3px) 0 #e6ded7,
+    calc(var(--tilt) * 6px) calc(var(--tilt) * 6px) 0 #dbd1c9,
+    calc(var(--tilt) * 9px) calc(var(--tilt) * 9px) 0 #cfc4bb,
+    calc(var(--tilt) * 12px) calc(var(--tilt) * 12px) 0 #c4b7ad,
+    calc(var(--tilt) * 34px) calc(var(--tilt) * 44px) calc(var(--tilt) * 50px) rgba(17, 17, 17, 0.2);
+  will-change: transform;
+}
+
+.story-plan .blueprint__labels {
+  transform-style: preserve-3d;
+}
+
+/* Етикетите на зоните „застават“ изправени към зрителя. */
+.story-plan .blueprint__zone-label {
+  transform: translate(-50%, -50%) rotateZ(calc(var(--tilt) * 40deg)) rotateX(calc(var(--tilt) * -56deg))
+    translateY(calc(var(--tilt) * -0.8rem));
+  box-shadow: 0 calc(var(--tilt) * 8px) calc(var(--tilt) * 14px) rgba(17, 17, 17, calc(var(--tilt) * 0.16));
+}
+
+/* Три сегмента за трите услуги, пълнят се със скрола. */
+.story-plan__progress {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.4rem;
+  width: min(18rem, 60%);
+  justify-self: center;
+}
+
+.story-plan__progress span {
+  --from: 0;
+  --len: 0.42;
+  height: 3px;
+  border-radius: 3px;
+  background: linear-gradient(90deg, var(--red) calc(clamp(0, (var(--plan-p) - var(--from)) / var(--len), 1) * 100%), rgba(17, 17, 17, 0.12) 0);
+}
+
+.story-plan__progress span:nth-child(2) {
+  --from: 0.42;
+  --len: 0.28;
+}
+
+.story-plan__progress span:nth-child(3) {
+  --from: 0.7;
+  --len: 0.3;
+}

@@ -17,6 +17,24 @@ gsap.registerPlugin(ScrollTrigger)
 export function useSmoothScroll() {
   const lenisRef = useRef<Lenis | null>(null)
 
+  // Позициите на скрол-главите се преизчисляват, когато височината на страницата се промени
+  // (снимки със „lazy“ зареждане, отложено заредени 3D глави, смяна на страница).
+  useEffect(() => {
+    let timer = 0
+    let lastHeight = document.body.scrollHeight
+    const observer = new ResizeObserver(() => {
+      if (document.body.scrollHeight === lastHeight) return
+      lastHeight = document.body.scrollHeight
+      window.clearTimeout(timer)
+      timer = window.setTimeout(() => ScrollTrigger.refresh(), 150)
+    })
+    observer.observe(document.body)
+    return () => {
+      observer.disconnect()
+      window.clearTimeout(timer)
+    }
+  }, [])
+
   useEffect(() => {
     if (window.matchMedia(REDUCED_MOTION_QUERY).matches) return
 

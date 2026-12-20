@@ -4,6 +4,7 @@ import { BaitStationIcon } from '../components/ddd/BaitStationIcon'
 import { SiteProtectionBlueprint } from '../components/ddd/SiteProtectionBlueprint'
 import { InspectionHero } from '../components/story/InspectionHero'
 import { MapChapter } from '../components/story/MapChapter'
+import { PlanChapter } from '../components/story/PlanChapter'
 import { ShieldChapter } from '../components/story/ShieldChapter'
 import { contactDetails, featuredPests } from '../data/siteContent'
 import { localSrcSet, optimizedImage } from '../utils/image'
@@ -172,27 +173,12 @@ export function HomePage() {
         </div>
       </div>
 
-      <section className="section reveal">
-        <div className="section-heading">
-          <p className="eyebrow">Защо да изберете нас?</p>
-          <h2>Ясен подход, спокойна комуникация и надежден резултат.</h2>
-        </div>
-        <div className="home-reasons-grid stagger">
-          {reasons.map((reason) => (
-            <article className="glass-card home-reason-card" key={reason.title}>
-              <span>{reason.number}</span>
-              <h3>{reason.title}</h3>
-              <p>{reason.text}</p>
-            </article>
-          ))}
-        </div>
-      </section>
-
-      {/* Глава 3 „Чертежът“ (Antigravity) — засега съществуващата схема */}
-      <section className="section reveal">
+      {/* Глава 3 „Чертежът“ — схемата на Antigravity се завърта в изометричен изглед при скрол */}
+      <PlanChapter>
         <SiteProtectionBlueprint services={mainServices} />
-      </section>
+      </PlanChapter>
 
+      {/* Глава 4 „Процесът“ */}
       <section className="section section--dark reveal">
         <div className="section-heading">
           <p className="eyebrow eyebrow--light">Как работим?</p>
@@ -209,6 +195,22 @@ export function HomePage() {
               </li>
             ))}
           </ol>
+        </div>
+      </section>
+
+      <section className="section reveal">
+        <div className="section-heading">
+          <p className="eyebrow">Защо да изберете нас?</p>
+          <h2>Ясен подход, спокойна комуникация и надежден резултат.</h2>
+        </div>
+        <div className="home-reasons-grid stagger">
+          {reasons.map((reason) => (
+            <article className="glass-card home-reason-card" key={reason.title}>
+              <span>{reason.number}</span>
+              <h3>{reason.title}</h3>
+              <p>{reason.text}</p>
+            </article>
+          ))}
         </div>
       </section>
 
