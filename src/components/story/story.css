@@ -656,8 +656,15 @@
   display: grid;
   align-content: center;
   gap: 1.25rem;
-  padding-top: calc(var(--topbar-height) + 0.75rem);
-  padding-bottom: 1rem;
+  /* Съдържанието е малко по-ниско в сцената, за да остане по-малко празно под него. */
+  padding-top: calc(var(--topbar-height) + 3rem);
+  padding-bottom: 0;
+}
+
+/* Без стандартния отстъп между секциите: празното място под закачената сцена стига за въздух
+   преди тъмната секция „Как работим?“. */
+.story-plan.is-pinned {
+  margin-bottom: calc(-1 * clamp(4rem, 9vw, 7.5rem));
 }
 
 /* Изометричен изглед: ортографско завъртане (без перспектива), както при технически чертеж. */
