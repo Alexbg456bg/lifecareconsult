@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { NavLink, Outlet, useLocation } from 'react-router-dom'
 import { contactDetails } from '../data/siteContent'
 import { useReveal } from '../hooks/useReveal'
+import { useSmoothScroll } from '../hooks/useSmoothScroll'
 
 const navItems = [
   { to: '/', label: 'Начало' },
@@ -64,6 +65,7 @@ export function Layout() {
   const closeMenu = () => setMenuPath(null)
 
   useReveal(location.pathname)
+  const lenisRef = useSmoothScroll()
 
   useEffect(() => {
     const onScroll = () => {
@@ -91,15 +93,20 @@ export function Layout() {
   }, [location.pathname])
 
   useEffect(() => {
+    lenisRef.current?.scrollTo(0, { immediate: true, force: true })
     window.scrollTo({ top: 0, left: 0, behavior: 'instant' })
-  }, [location.pathname])
+  }, [location.pathname, lenisRef])
 
   useEffect(() => {
     document.body.classList.toggle('menu-is-open', menuOpen)
 
     if (!menuOpen) {
+      lenisRef.current?.start()
       return
     }
+
+    // Докато менюто е отворено, плавният скрол спира (страницата отдолу не се движи).
+    lenisRef.current?.stop()
 
     // Фокусът влиза в менюто; останалата страница е inert, затова Tab остава в хедъра и менюто.
     // Изчаква менюто да стане видимо (иначе браузърът отказва фокуса).
@@ -119,7 +126,7 @@ export function Layout() {
       window.removeEventListener('keydown', onKey)
       document.body.classList.remove('menu-is-open')
     }
-  }, [menuOpen])
+  }, [menuOpen, lenisRef])
 
   return (
     <div className="site-shell">

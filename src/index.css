@@ -142,3 +142,8 @@ p {
   background: var(--red);
   color: #fff;
 }
+
+/* Lenis управлява скрола сам — естественото плавно превъртане би се борило с него. */
+html.lenis {
+  scroll-behavior: auto;
+}
