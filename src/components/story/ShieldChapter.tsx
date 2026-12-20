@@ -5,6 +5,7 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger'
 
 import './story.css'
 import { REDUCED_MOTION_QUERY, useMediaQuery } from '../../hooks/useMediaQuery'
+import { useWarmMount } from '../../hooks/useWarmMount'
 import { ShieldPicture } from './ShieldPicture'
 
 gsap.registerPlugin(ScrollTrigger)
@@ -41,30 +42,20 @@ export function ShieldChapter({ heading, services, icons }: ShieldChapterProps) 
   const reducedMotion = useMediaQuery(REDUCED_MOTION_QUERY)
   const compact = useMediaQuery(COMPACT_QUERY)
   const [webgl] = useState(() => typeof document !== 'undefined' && canUseWebGL())
-  const [near, setNear] = useState(false)
   const [active, setActive] = useState(false)
   const sectionRef = useRef<HTMLElement>(null)
   const trackRef = useRef<HTMLDivElement>(null)
   const progressRef = useRef(0)
+  // 3D кодът се монтира предварително в спокоен момент, за да не „забива“ скролът (виж useWarmMount).
+  const near = useWarmMount(sectionRef, { delayMs: 5000 })
 
   // 3D кодът се зарежда, когато главата наближи екрана; сцената се рисува само докато е видима.
   useEffect(() => {
     const node = sectionRef.current
     if (!node) return
-    const nearObserver = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) {
-          setNear(true)
-          nearObserver.disconnect()
-        }
-      },
-      { rootMargin: '800px 0px' },
-    )
     const activeObserver = new IntersectionObserver(([entry]) => setActive(entry.isIntersecting), { rootMargin: '100px 0px' })
-    nearObserver.observe(node)
     activeObserver.observe(node)
     return () => {
-      nearObserver.disconnect()
       activeObserver.disconnect()
     }
   }, [])

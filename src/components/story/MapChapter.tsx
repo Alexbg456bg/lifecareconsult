@@ -5,10 +5,12 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import '../../styles/map3d.css'
 import './story.css'
 import { REDUCED_MOTION_QUERY, useMediaQuery } from '../../hooks/useMediaQuery'
+import { useWarmMount } from '../../hooks/useWarmMount'
 
 gsap.registerPlugin(ScrollTrigger)
 
-const MapStage3D = lazy(() => import('./MapStage3D'))
+const loadMapStage = () => import('./MapStage3D')
+const MapStage3D = lazy(loadMapStage)
 
 /**
  * Глава 5 „Финалът“: при скрол 3D картата на Северна България (Antigravity) се издига,
@@ -17,29 +19,25 @@ const MapStage3D = lazy(() => import('./MapStage3D'))
  */
 export function MapChapter({ copy, caption }: { copy: ReactNode; caption: ReactNode }) {
   const reducedMotion = useMediaQuery(REDUCED_MOTION_QUERY)
-  const [near, setNear] = useState(false)
   const [active, setActive] = useState(false)
   const sectionRef = useRef<HTMLElement>(null)
   const trackRef = useRef<HTMLDivElement>(null)
   const progressRef = useRef(0)
+  // 3D кодът се монтира предварително в спокоен момент, за да не „забива“ скролът (виж useWarmMount).
+  const near = useWarmMount(sectionRef, { delayMs: 6500, marginPx: 2400 })
+
+  // Кодът на картата се изтегля рано (без да се монтира), за да не чака мрежата при бърз скрол.
+  useEffect(() => {
+    const timer = window.setTimeout(() => void loadMapStage(), 2500)
+    return () => window.clearTimeout(timer)
+  }, [])
 
   useEffect(() => {
     const node = sectionRef.current
     if (!node) return
-    const nearObserver = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) {
-          setNear(true)
-          nearObserver.disconnect()
-        }
-      },
-      { rootMargin: '900px 0px' },
-    )
     const activeObserver = new IntersectionObserver(([entry]) => setActive(entry.isIntersecting), { rootMargin: '100px 0px' })
-    nearObserver.observe(node)
     activeObserver.observe(node)
     return () => {
-      nearObserver.disconnect()
       activeObserver.disconnect()
     }
   }, [])

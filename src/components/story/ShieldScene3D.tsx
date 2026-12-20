@@ -309,6 +309,9 @@ export default function ShieldScene3D(props: ShieldScene3DProps) {
       dpr={[1, props.compact ? 1.5 : 2]}
       frameloop={props.reducedMotion ? 'demand' : props.active ? 'always' : 'never'}
       camera={{ fov: 32, near: 0.1, far: 50, position: [0, 0, 5.6] }}
+      // По подразбиране платното мери размера си с отлагане, което се рестартира при всеки скрол:
+      // докато се скролира, сцената не се изгражда и тежката работа пада в първата пауза.
+      resize={{ scroll: false, debounce: { scroll: 0, resize: 0 } }}
       gl={{ antialias: true, alpha: true, powerPreference: 'high-performance' }}
       aria-hidden="true"
     >
