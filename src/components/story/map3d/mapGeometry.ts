@@ -16,6 +16,65 @@ export const MAP_BASE_HEIGHT = 0.3
 export const PLEVEN_FINAL_HEIGHT = 0.92
 export const PLEVEN_SHIELD_OFFSET_Y = 0.08
 
+// Единствен източник на камерата (използва се от CameraRig и projectPlevenPin).
+export const MAP_CAMERA_FOV = 34
+export const MAP_CAMERA_ELEVATION_RAD = THREE.MathUtils.degToRad(39)
+export const MAP_CAMERA_TARGET: [number, number, number] = [0, 0.16, 0.08]
+
+/**
+ * Позиция, цел и зрителен ъгъл на камерата за зададено съотношение width/height.
+ * Гарантира, че всички 14 области (Видин → Добрич) се побират без изрязване.
+ */
+export function getMapCameraPose(aspect: number): {
+  position: [number, number, number]
+  target: [number, number, number]
+  fov: number
+} {
+  const safeAspect = Math.max(aspect, 0.5)
+  const tanHalfFov = Math.tan(THREE.MathUtils.degToRad(MAP_CAMERA_FOV / 2))
+  const distH = 6.75 / (tanHalfFov * safeAspect)
+  const distV = 2.65 / tanHalfFov
+  const dist = Math.max(distH, distV)
+
+  return {
+    position: [
+      0,
+      MAP_CAMERA_TARGET[1] + dist * Math.sin(MAP_CAMERA_ELEVATION_RAD),
+      MAP_CAMERA_TARGET[2] + dist * Math.cos(MAP_CAMERA_ELEVATION_RAD),
+    ],
+    target: MAP_CAMERA_TARGET,
+    fov: MAP_CAMERA_FOV,
+  }
+}
+
+const projectionCamera = new THREE.PerspectiveCamera(MAP_CAMERA_FOV, 1, 0.1, 80)
+const projectionVector = new THREE.Vector3()
+
+/**
+ * Проектира върха на пина на Плевен в пиксели спрямо горния ляв ъгъл на `.map3d`.
+ * Използва същата `getMapCameraPose()`, която `CameraRig` прилага върху `<Canvas>`.
+ */
+export function projectPlevenPin(
+  width: number,
+  height: number,
+  progress: number,
+): { x: number; y: number } {
+  const aspect = width / Math.max(height, 1)
+  const pose = getMapCameraPose(aspect)
+  projectionCamera.fov = pose.fov
+  projectionCamera.aspect = aspect
+  projectionCamera.position.set(...pose.position)
+  projectionCamera.lookAt(...pose.target)
+  projectionCamera.updateProjectionMatrix()
+  projectionCamera.updateMatrixWorld()
+
+  projectionVector.set(...getPlevenPinPosition(progress)).project(projectionCamera)
+  return {
+    x: (projectionVector.x * 0.5 + 0.5) * width,
+    y: (-projectionVector.y * 0.5 + 0.5) * height,
+  }
+}
+
 // Фини отмествания за етикети (същите като в 2D картата, за да не докосват граници или съседи).
 export const LABEL_OFFSET: Record<string, [number, number]> = {
   'BG-05': [2, -2], // Видин

@@ -103,3 +103,59 @@ export function projectPlevenPin(width: number, height: number, progress: number
 - Отчет в края на този файл: какво е променено, новите props и CSS променливи, какво не е проверено
 
 Push в `origin/antigravity/v2-polish`. Не сливай в `redesign/v2-story` и `main`.
+
+---
+
+## Отчет на Antigravity
+
+Клон: `antigravity/v2-polish` (създаден от `origin/redesign/v2-story`, commit `7d034bb`).  
+Променени файлове (само разрешените):
+- `src/components/ddd/SiteProtectionBlueprint.tsx`
+- `src/styles/blueprint.css`
+- `src/components/story/map3d/mapGeometry.ts`
+- `src/components/story/MapScene3D.tsx`
+- `src/styles/map3d.css`
+- `src/lab/AntigravityLab.tsx`
+- `docs/ANTIGRAVITY_TASK_4.md` (този отчет)
+
+### Какво е променено и новите API
+
+1. **Управляван режим на `SiteProtectionBlueprint` (`src/components/ddd/SiteProtectionBlueprint.tsx`):**
+   - Нови незадължителни props:
+     - `activeIndex?: number` — ако е подаден, компонентът е управляван отвън;
+     - `onActiveIndexChange?: (index: number) => void` — извиква се при избор с мишка или клавиатура (`ArrowLeft`/`ArrowRight`/`ArrowUp`/`ArrowDown`/`Home`/`End`).
+   - Без тях компонентът запазва вътрешното си състояние както досега. Всички `role`, `aria-*` и фокус поведения са запазени.
+
+2. **Изометричен режим на схемата (`src/styles/blueprint.css`):**
+   - Въведена е наследима CSS променлива **`--blueprint-upright`** (без дефолт върху `.blueprint`, за да не засенчва родителски селектори като `.story-plan`; използва fallback `var(--blueprint-upright, rotate(0deg))`).
+   - Добавена е в края на `transform` на `.blueprint__zone-label`, `.blueprint__station`, в `@keyframes blueprint-station-in` (`0%` и `100%`) и в `@media (prefers-reduced-motion: reduce)`.
+   - Добавен е `transform-style: preserve-3d` на `.blueprint__labels` и `.blueprint__stations`.
+   - Потвърдено при `overflow: visible`: мъглата, пулсовете и периметърът остават вътре в `<svg viewBox="0 0 680 420">` и не излизат извън рамката.
+
+3. **Един източник на камерата и проекцията на пина (`src/components/story/map3d/mapGeometry.ts` + `MapScene3D.tsx`):**
+   - Експортирани константи: `MAP_CAMERA_FOV`, `MAP_CAMERA_ELEVATION_RAD`, `MAP_CAMERA_TARGET`.
+   - Експортирани функции:
+     - `getMapCameraPose(aspect: number): { position: [number, number, number]; target: [number, number, number]; fov: number }`
+     - `projectPlevenPin(width: number, height: number, progress: number): { x: number; y: number }` *(използва предварително заделена камера/вектор без алокации на кадър)*
+   - `CameraRig` в `MapScene3D.tsx` вече ползва директно `getMapCameraPose(aspect)` — няма дублирани константи.
+
+4. **Настройваема височина на етикета „Плевен“ (`src/styles/map3d.css`):**
+   - Въведена е наследима CSS променлива **`--map3d-pin-label-lift`** (без дефолт върху `.map3d`, за да работи както върху `.map3d`, така и върху родител като `.story-map`).
+   - `.map3d__label--active` прилага `translate: 0 calc(-1 * var(--map3d-pin-label-lift, 0px));` (при неподадена стойност — `0px`).
+
+5. **Dev тестова страница (`src/lab/AntigravityLab.tsx`):**
+   - Добавени са плъзгач и бутони за `--tilt` (`0 / 0.5 / 1`), контроли за управлявания `activeIndex`, плъзгач за `--map3d-pin-label-lift` (`0..4rem`), живо отчитане на `projectPlevenPin` и `.lab-plan .blueprint.reveal { opacity: 1; transform: none; }` (заради `React.lazy` в `/lab`).
+
+### Проверки
+- `npm run build` (`tsc -b && vite build`) — **минава без грешки**.
+- `npm run lint` (`eslint .`) — **минава без грешки и предупреждения**.
+- `node scripts/check-texts.mjs` — **`Проверени фрагменти: 211 | Липсващи: 0`**, `Файлове в public: 21 | Променени: няма`.
+- **Визуална проверка в `/lab` на `1280×800`, `768×1024` и `375×812 px` (и кратък read-only преглед на `/`):**
+  - **0 конзолни грешки** навсякъде и **0 хоризонтален скрол**.
+  - `--map3d-pin-label-lift` (`0 → 2.6rem`) мести етикета „Плевен“ с точно `-41.6 px` (`-2.6rem`) нагоре.
+  - При `tilt = 1` (`1280 px`) и `tilt = 0.7` (`375 px`) с `overflow: visible` всички 5 етикета и всички 6 дератизационни кутии стоят **изправени** спрямо екрана; при `tilt = 0` изгледът е плосък.
+  - Управляваният режим и клавиатурната навигация (`Home`/`End`/`ArrowLeft`/`ArrowRight`) синхронизират точно `activeIndex`.
+
+### Какво не е проверено
+- Интеграцията на `story.css` и `MapStage3D.tsx` с новите променливи/функции не е променяна (те са в обхвата на Claude Code) — след сливането Claude Code може да махне кликането върху `.blueprint__tab`, дублираната камера в `MapStage3D.tsx` и `translate: 0 -2.6rem` в `story.css`.
+

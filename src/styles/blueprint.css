@@ -236,6 +236,7 @@
   position: absolute;
   inset: 0;
   pointer-events: none;
+  transform-style: preserve-3d;
 }
 
 .blueprint__station {
@@ -250,7 +251,7 @@
   border: 1.5px solid var(--red);
   color: var(--ink);
   box-shadow: 0 6px 16px rgba(17, 17, 17, 0.14);
-  transform: translate(-50%, -50%) scale(0.65);
+  transform: translate(-50%, -50%) scale(0.65) var(--blueprint-upright, rotate(0deg));
   opacity: 0;
   animation: blueprint-station-in 0.48s var(--ease-out) calc(var(--i, 0) * 85ms + 120ms) forwards;
 }
@@ -271,12 +272,12 @@
 @keyframes blueprint-station-in {
   0% {
     opacity: 0;
-    transform: translate(-50%, calc(-50% - 10px)) scale(0.65);
+    transform: translate(-50%, calc(-50% - 10px)) scale(0.65) var(--blueprint-upright, rotate(0deg));
   }
 
   100% {
     opacity: 1;
-    transform: translate(-50%, -50%) scale(1);
+    transform: translate(-50%, -50%) scale(1) var(--blueprint-upright, rotate(0deg));
   }
 }
 
@@ -286,11 +287,12 @@
   position: absolute;
   inset: 0;
   pointer-events: none;
+  transform-style: preserve-3d;
 }
 
 .blueprint__zone-label {
   position: absolute;
-  transform: translate(-50%, -50%);
+  transform: translate(-50%, -50%) var(--blueprint-upright, rotate(0deg));
   display: inline-block;
   padding: 0.18rem 0.48rem;
   border-radius: 999px;
@@ -529,7 +531,7 @@
 
   .blueprint__station {
     opacity: 1;
-    transform: translate(-50%, -50%);
+    transform: translate(-50%, -50%) var(--blueprint-upright, rotate(0deg));
   }
 
   .blueprint__room,

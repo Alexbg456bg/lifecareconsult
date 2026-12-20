@@ -59,6 +59,7 @@
   font-size: 0.82rem;
   font-weight: 700;
   text-shadow: none;
+  translate: 0 calc(-1 * var(--map3d-pin-label-lift, 0px));
   box-shadow: 0 10px 24px rgba(0, 0, 0, 0.48);
   z-index: 3;
 }

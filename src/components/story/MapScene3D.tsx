@@ -17,10 +17,12 @@ import {
   createFloorGlowTexture,
   createTableGridTexture,
   disposeRegionGeometries,
+  getMapCameraPose,
   getPlevenPinPosition,
   getWaveLift,
   LABEL_OFFSET,
   lerp,
+  MAP_CAMERA_FOV,
   PLEVEN_FINAL_HEIGHT,
   PLEVEN_REGION_ID,
   smoothstep,
@@ -43,10 +45,6 @@ const COLOR_PLEVEN_RED = new THREE.Color('#c80f0f')
 const COLOR_PLEVEN_EMISSIVE = new THREE.Color('#8f0a0a')
 const COLOR_EDGE_LIGHT = new THREE.Color('#f3ece7')
 const COLOR_EDGE_ACTIVE = new THREE.Color('#ff6b60')
-
-const CAMERA_FOV = 34
-const CAMERA_ELEVATION_RAD = THREE.MathUtils.degToRad(39)
-const CAMERA_TARGET = new THREE.Vector3(0, 0.16, 0.08)
 
 function usePrefersReducedMotion(): boolean {
   const [matches, setMatches] = useState(() =>
@@ -156,19 +154,10 @@ function CameraRig({
 
   useEffect(() => {
     const aspect = size.width / Math.max(size.height, 1)
-    const tanHalfFov = Math.tan(THREE.MathUtils.degToRad(CAMERA_FOV / 2))
+    const pose = getMapCameraPose(aspect)
 
-    // Точно разстояние по хоризонтала и вертикала, за да не се режат Видин и Добрич на нито една ширина.
-    const distH = 6.75 / (tanHalfFov * aspect)
-    const distV = 2.65 / tanHalfFov
-    const dist = Math.max(distH, distV)
-
-    camera.position.set(
-      0,
-      CAMERA_TARGET.y + dist * Math.sin(CAMERA_ELEVATION_RAD),
-      CAMERA_TARGET.z + dist * Math.cos(CAMERA_ELEVATION_RAD),
-    )
-    camera.lookAt(CAMERA_TARGET)
+    camera.position.set(...pose.position)
+    camera.lookAt(...pose.target)
     camera.updateMatrixWorld()
     camera.updateProjectionMatrix()
 
@@ -472,7 +461,7 @@ export function MapScene3D({ progress, reducedMotion = false, onPinPosition }: M
           <Canvas
             frameloop="demand"
             dpr={[1, 1.5]}
-            camera={{ position: [0, 8.2, 10.0], fov: CAMERA_FOV, near: 0.1, far: 80 }}
+            camera={{ position: [0, 8.2, 10.0], fov: MAP_CAMERA_FOV, near: 0.1, far: 80 }}
             gl={{ antialias: true, powerPreference: 'high-performance' }}
           >
             <CameraRig labelRefs={labelRefs} progress={effectiveProgress} />
