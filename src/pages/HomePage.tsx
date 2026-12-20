@@ -1,6 +1,8 @@
 import { Link } from 'react-router-dom'
 
 import { ServiceAreaMap } from '../components/ServiceAreaMap'
+import { BaitStationIcon } from '../components/ddd/BaitStationIcon'
+import { SiteProtectionBlueprint } from '../components/ddd/SiteProtectionBlueprint'
 import { contactDetails, featuredPests } from '../data/siteContent'
 import { localSrcSet, optimizedImage } from '../utils/image'
 
@@ -86,11 +88,8 @@ const serviceIcons = [
     <ellipse cx="24" cy="26" rx="5" ry="7" />
     <path d="M21 19.5 18 15M27 19.5 30 15M19 24h-4M29 24h4M19 29l-3 2M29 29l3 2" />
   </svg>,
-  // Дератизация — щит
-  <svg key="d3" viewBox="0 0 48 48" aria-hidden="true">
-    <path d="M24 5 9 11v11c0 9.5 6.3 17.4 15 21 8.7-3.6 15-11.5 15-21V11L24 5Z" />
-    <path d="m17 24 5 5 9-10" />
-  </svg>,
+  // Дератизация — дератизационна кутия (компонент на Antigravity)
+  <BaitStationIcon key="d3" />,
 ]
 
 export function HomePage() {
@@ -189,6 +188,7 @@ export function HomePage() {
             </article>
           ))}
         </div>
+        <SiteProtectionBlueprint services={mainServices} />
       </section>
 
       <section className="section section--dark reveal">
