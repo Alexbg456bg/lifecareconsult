@@ -21,6 +21,14 @@
   color: var(--color-text);
 }
 
+/* Плътна горна лента само на тази страница: през полупрозрачната прозираха покривът и небето като петна. */
+.site-shell:has(.mission) .topbar {
+  background: #fbf8f4;
+  border-bottom-color: var(--color-line);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
 .mission__stage {
   position: sticky;
   top: 0;
