@@ -420,7 +420,7 @@
   inset: 0;
 }
 
-@media (max-width: 760px) {
+@media (max-width: 760px), (max-aspect-ratio: 9/10) {
   .mission__still img,
   .mission__poster img {
     object-position: 50% 100%;

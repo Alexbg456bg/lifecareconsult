@@ -39,7 +39,7 @@ function readChoice(): 'on' | 'off' | null {
 function Poster({ id, alt, eager = false }: { id: string; alt: string; eager?: boolean }) {
   return (
     <picture>
-      <source media="(max-width: 760px)" srcSet={`/mission/${id}-m.webp`} />
+      <source media="(max-width: 760px), (max-aspect-ratio: 9/10)" srcSet={`/mission/${id}-m.webp`} />
       <img src={`/mission/${id}.webp`} alt={alt} loading={eager ? 'eager' : 'lazy'} fetchPriority={eager ? 'high' : 'auto'} decoding="async" />
     </picture>
   )
