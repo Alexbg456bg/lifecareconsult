@@ -262,7 +262,7 @@ export function ServicesPage() {
       <section className="svc-section reveal" aria-labelledby="svc-work-title">
         <div className="svc-section__heading">
           <h2 id="svc-work-title">Така работим на място</h2>
-          <p>Кадри от наша дезинсекция срещу дървеници в жилище.</p>
+          <p>Кадри от наши обработки: срещу дървеници в жилище и на открито.</p>
         </div>
         <div className="svc-work">
           <figure>
@@ -274,8 +274,8 @@ export function ServicesPage() {
             <figcaption>Екипът с маски и апарата за мъгла</figcaption>
           </figure>
           <figure>
-            <img src="/work-mask.jpeg" width="720" height="900" alt="Специалист с качулка и целолицева маска с филтър в стая с мъгла" loading="lazy" decoding="async" />
-            <figcaption>Целолицева маска с филтър</figcaption>
+            <img src="/work-yard.jpeg" srcSet={localSrcSet('/work-yard.jpeg')} sizes="(max-width: 640px) 100vw, 32vw" width="998" height="1246" alt="Специалист с бял гащеризон и оранжева гръбна пръскачка върви през двор, зад него са две кучета" loading="lazy" decoding="async" />
+            <figcaption>Обработка на двор и външни площи</figcaption>
           </figure>
         </div>
       </section>

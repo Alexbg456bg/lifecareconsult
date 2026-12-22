@@ -18,6 +18,7 @@ const LOCAL_PHOTO_WIDTHS: Record<string, number> = {
   '/about-work.jpeg': 1086,
   '/work-outdoor.jpeg': 1512,
   '/work-apartment.jpeg': 1242,
+  '/work-yard.jpeg': 998,
 }
 
 /** srcset за локалните снимки: 800 px копие за телефони, оригинал за големи екрани. */
