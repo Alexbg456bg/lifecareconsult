@@ -73,38 +73,6 @@
   box-shadow: 0 12px 30px rgba(17, 17, 17, 0.06);
 }
 
-/* Големи монитори: лентата расте с екрана (същите стъпки като в mission.css), иначе логото и менюто са дребни. */
-@media (min-width: 1800px) and (min-height: 860px) {
-  :root {
-    --topbar-height: calc(5.25rem * 1.14);
-  }
-
-  .topbar {
-    zoom: 1.14;
-    min-height: 5.25rem;
-  }
-}
-
-@media (min-width: 2200px) and (min-height: 1020px) {
-  :root {
-    --topbar-height: calc(5.25rem * 1.32);
-  }
-
-  .topbar {
-    zoom: 1.32;
-  }
-}
-
-@media (min-width: 2600px) and (min-height: 1180px) {
-  :root {
-    --topbar-height: calc(5.25rem * 1.52);
-  }
-
-  .topbar {
-    zoom: 1.52;
-  }
-}
-
 .brand {
   display: inline-flex;
   align-items: center;
@@ -1274,21 +1242,35 @@ html:not(.js-reveal) .home-process::after {
   padding: clamp(1.4rem, 2.5vw, 2rem);
   border-radius: var(--radius);
   background: #fff;
-  border: 1px solid var(--color-line);
-  box-shadow: var(--shadow-soft);
+  border: 1px solid rgba(17, 17, 17, 0.16);
+  box-shadow: 0 16px 38px rgba(26, 18, 18, 0.12);
   transition:
     transform 0.4s var(--ease-out),
+    border-color 0.3s ease,
     box-shadow 0.4s ease;
 }
 
-.about-card:hover {
-  transform: translateY(-6px);
-  box-shadow: var(--shadow-lift);
+/* С курсора картата „светва“: червен кант и топло сияние около нея. */
+@media (hover: hover) {
+  .js-reveal .stagger.about-card-grid > .about-card:hover,
+  .about-card:hover {
+    transform: translateY(-6px);
+    transition-delay: 0s;
+    border-color: var(--red-bright);
+    box-shadow:
+      0 0 0 3px rgba(227, 32, 31, 0.16),
+      0 0 46px rgba(227, 32, 31, 0.2),
+      0 26px 54px rgba(26, 18, 18, 0.18);
+  }
 }
 
 .about-card h3,
 .about-card p {
   margin: 0;
+}
+
+.about-card p {
+  color: #2f2a28;
 }
 
 .about-card__icon {
@@ -1297,7 +1279,7 @@ html:not(.js-reveal) .home-process::after {
   width: 3.25rem;
   height: 3.25rem;
   border-radius: 1rem;
-  background: rgba(200, 15, 15, 0.08);
+  background: rgba(200, 15, 15, 0.12);
   color: var(--red);
   transition:
     background-color 0.35s ease,

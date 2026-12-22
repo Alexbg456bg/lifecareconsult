@@ -57,6 +57,25 @@ html {
   scroll-padding-top: calc(var(--topbar-height) + 1rem);
 }
 
+/* Големи монитори: всички размери в сайта са в rem, затова целият сайт расте заедно с екрана от едно място. */
+@media (min-width: 1800px) and (min-height: 860px) {
+  html {
+    font-size: 114%;
+  }
+}
+
+@media (min-width: 2200px) and (min-height: 1020px) {
+  html {
+    font-size: 132%;
+  }
+}
+
+@media (min-width: 2600px) and (min-height: 1180px) {
+  html {
+    font-size: 152%;
+  }
+}
+
 body {
   margin: 0;
   min-width: 320px;

@@ -6,6 +6,8 @@
 
 .story-inspect {
   --pest: #3d3633;
+  /* Държи воала вътре в началния екран: без това той се разпъваше върху цялата страница „За нас“. */
+  position: relative;
   margin-inline: calc(50% - 50vw);
   margin-inline: calc(50% - 50cqw);
   margin-top: calc(-1 * (var(--topbar-height) + clamp(2rem, 5vw, 4rem)));
