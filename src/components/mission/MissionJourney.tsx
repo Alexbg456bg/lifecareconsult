@@ -127,9 +127,13 @@ export function MissionJourney({ intro, finale }: { intro: ReactNode; finale: Re
         const copy = section.querySelector<HTMLElement>('.mission__copy')
         if (!view || !copy) return [0, 1]
         const style = getComputedStyle(view)
+        // Широк екран: текстът е встрани, свободна е цялата височина под горната лента.
+        if (style.alignItems !== 'start') return [bar / vh, 1]
         if (i === sections.length - 1) return [bar / vh, parseFloat(style.paddingTop) / vh]
+        // Нисък телефон: плочата не е залепена и при спирката вече се е вдигнала наполовина.
+        const gone = style.position === 'sticky' || i === 0 ? 0 : Math.max(0, section.offsetHeight - vh) / 2
         // Сцената е между долния край на плочата с текста и маршрута.
-        return [Math.min(0.72, copy.offsetHeight / vh), 1 - (parseFloat(style.paddingBottom) - 8) / vh]
+        return [Math.max(bar, Math.min(0.72 * vh, copy.offsetHeight - gone)) / vh, 1 - (parseFloat(style.paddingBottom) - 8) / vh]
       })
       update()
     }
@@ -150,7 +154,12 @@ export function MissionJourney({ intro, finale }: { intro: ReactNode; finale: Re
   }, [motion])
 
   const goTo = useCallback((index: number, focus: boolean) => {
-    window.scrollTo({ top: Math.ceil(anchorsRef.current[index] ?? 0), behavior: 'instant' })
+    const section = rootRef.current?.querySelectorAll<HTMLElement>('.mission__chapter')[index]
+    const view = section?.querySelector('.mission__view')
+    // Когато текстът се скролира със страницата (нисък телефон), отиваме в началото му, за да се вижда заглавието.
+    const flows = section && view && index > 0 && getComputedStyle(view).position === 'relative'
+    const top = flows ? section.getBoundingClientRect().top + window.scrollY : (anchorsRef.current[index] ?? 0)
+    window.scrollTo({ top: Math.ceil(top), behavior: 'instant' })
     if (focus) document.getElementById(`${ROUTE[index].id}-title`)?.focus({ preventScroll: true })
   }, [])
 
@@ -185,7 +194,7 @@ export function MissionJourney({ intro, finale }: { intro: ReactNode; finale: Re
 
   return (
     <div ref={rootRef} className={`mission ${motion ? 'mission--live' : 'mission--static'}`}>
-      <div className="mission__hud">
+      <div className={`mission__hud${current === ROUTE.length - 1 ? ' is-end' : ''}`}>
         <nav className="mission__route" aria-label="Сцени и услуги">
           <span className="mission__route-line" aria-hidden="true" />
           <ol>

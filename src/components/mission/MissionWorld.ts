@@ -258,7 +258,7 @@ export class MissionWorld {
     g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(count * 3), 3))
     this.spray = new THREE.Points(
       g,
-      new THREE.PointsMaterial({ map: softDot(), size: 0.07, transparent: true, opacity: 0, depthWrite: false, color: '#f3f8fb' }),
+      new THREE.PointsMaterial({ map: softDot(), size: 0.085, transparent: true, opacity: 0, depthWrite: false, color: '#eef8ff', toneMapped: false }),
     )
     this.spray.frustumCulled = false
     this.root.add(this.spray)
@@ -458,7 +458,7 @@ export class MissionWorld {
     const pulse = power * (0.35 + 0.65 * smooth(-0.1, 0.45, Math.sin(time * 2.6)))
     this.spray.visible = pulse > 0.02
     if (!this.spray.visible) return
-    this.spray.material.opacity = pulse * 0.34
+    this.spray.material.opacity = pulse * 0.5
     const from = this.sprayer.tech.tip.getWorldPosition(this.a)
     const dir = this.b.copy(this.sprayTarget).sub(from)
     const side = this.c.set(-dir.z, 0, dir.x).normalize()
@@ -497,7 +497,7 @@ export class MissionWorld {
     // Лупата стои на постоянно място в кадъра: горе вдясно.
     const px = portrait ? Math.min(80, width * 0.105) : height * 0.092
     const x = portrait ? 1 - (2 * (px + 16)) / width : 0.8
-    const y = portrait ? 1 - 2 * top - (2 * (px + 18)) / height : 0.5
+    const y = portrait ? 1 - 2 * top - (2 * (px + 18)) / height : Math.min(0.5, 1 - 2 * top - (2 * (px + 16)) / height)
     this.a.set(x, y, 0.5).unproject(camera).sub(camera.position).normalize()
     const depth = 1.1
     const along = depth / this.a.dot(camera.getWorldDirection(this.b))

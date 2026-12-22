@@ -609,6 +609,19 @@
     gap: 0.4rem;
   }
 
+  /* На финала текстът минава под маршрута: лентата получава плътен фон, за да не прозира. */
+  .mission__hud.is-end::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    inset: -0.5rem -0.75rem calc(-1 * var(--bar, 0px) - 0.35rem);
+    background: linear-gradient(180deg, rgba(251, 248, 244, 0) 0, var(--sheet) 0.7rem);
+  }
+
+  .mission__hud.is-end {
+    box-shadow: none;
+  }
+
   .mission__route-name {
     position: absolute;
     width: 1px;
@@ -636,10 +649,35 @@
   }
 }
 
+/* Нисък телефон: плочата с текста се скролира със страницата и открива сцената, вместо да я закрива. */
+@media (max-height: 740px) and (max-width: 760px) and (max-aspect-ratio: 9/10) {
+  .mission__chapter:not(.mission__chapter--intro) .mission__view {
+    position: relative;
+    min-height: 0;
+    padding-bottom: 0;
+  }
+
+  .mission__copy h1 {
+    font-size: 1.95rem;
+  }
+
+  .mission__copy .lead {
+    margin: 0.6rem 0 0.9rem;
+    font-size: 0.92rem;
+    line-height: 1.5;
+  }
+
+  .mission .button {
+    min-height: 2.8rem;
+    padding-inline: 0.5rem;
+    font-size: 0.88rem;
+  }
+}
+
 /* Легнал телефон: малко височина — по-дребен текст, без списъка със стъпки. */
 @media (max-height: 560px) and (min-aspect-ratio: 9/10) {
   .mission {
-    --hud: 2.9rem;
+    --hud: 3.3rem;
   }
 
   .mission__view {
@@ -694,6 +732,20 @@
   .mission__final-kicker,
   .mission__route-name {
     display: none;
+  }
+
+  .mission__hud {
+    --hud-gap: 0.35rem;
+    padding-inline: 0.25rem;
+  }
+
+  .mission__chapter--final .mission__view {
+    padding-top: calc(var(--topbar-height) + 0.4rem);
+  }
+
+  .mission__chapter--final .mission__final-text {
+    font-size: 0.78rem;
+    line-height: 1.36;
   }
 
   .mission__route a {

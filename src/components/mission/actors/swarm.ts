@@ -27,8 +27,9 @@ function onPlane(origin: Vec3, u: Vec3, v: Vec3, spreadU: number, spreadV: numbe
     // Тръгват и спират, вместо да се плъзгат равномерно.
     const k = time * speed + i * 1.7
     const stepT = Math.floor(k) + smooth(0.45, 1, k - Math.floor(k))
-    const a = Math.sin(stepT * 0.9 + p) * 0.6 + Math.sin(p * 3) * 0.4
-    const b = Math.cos(stepT * 0.7 + p * 1.7) * 0.6 + Math.cos(p * 5) * 0.4
+    // Всеки си има свое място (равномерно разпределено) и обикаля около него — не се трупат едно върху друго.
+    const a = (((i * 0.7549 + 0.35) % 1) * 2 - 1) * 0.78 + Math.sin(stepT * 0.9 + p) * 0.22
+    const b = (((i * 0.5698 + 0.6) % 1) * 2 - 1) * 0.78 + Math.cos(stepT * 0.7 + p * 1.7) * 0.22
     return target.copy(o).addScaledVector(uu, a * spreadU).addScaledVector(vv, b * spreadV)
   }
   return (i, time, out) => {
