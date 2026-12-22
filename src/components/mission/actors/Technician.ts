@@ -77,14 +77,17 @@ const ZIP = '#6fa3cf'
 const RED = '#c80f0f'
 const BLACK = '#191716'
 
+/** Гъстота на плата: на телефон е наполовина */
+let clothDetail = 34
+
 /**
  * Плат: профил [радиус, височина] с меки диагонални гънки, по-дълбоки там, където ръкавът или крачолът се събира.
  * `folds` са местата (по височина), около които платът се набира.
  */
 function cloth(profile: Array<[number, number]>, seed: number, depth: number, folds: number[] = []) {
   const curve = new THREE.CatmullRomCurve3(profile.map(([r, y]) => new THREE.Vector3(r, y, 0)), false, 'centripetal')
-  const rows = 34
-  const ring = 34
+  const rows = clothDetail
+  const ring = clothDetail
   const pts = curve.getPoints(rows).map((p) => new THREE.Vector2(Math.max(0, p.x), p.y))
   const g = new THREE.LatheGeometry(pts, ring)
   const pos = g.getAttribute('position')
@@ -153,6 +156,7 @@ export class Technician {
 
   constructor(o: TechnicianOptions) {
     this.scale = o.height / 1.8
+    clothDetail = o.shadows ? 34 : 22
     this.root.scale.setScalar(this.scale)
     this.root.add(this.body)
     this.body.add(this.torso)

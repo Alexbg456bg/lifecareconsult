@@ -425,6 +425,13 @@
   .mission__poster img {
     object-position: 50% 100%;
   }
+
+  /* Финалът е по-висок от екрана: кадърът остава в първия екран, а под него е плочата. */
+  .mission__chapter--final .mission__still {
+    bottom: auto;
+    height: 100vh;
+    height: 100svh;
+  }
 }
 
 /* ---------- Таблет ---------- */

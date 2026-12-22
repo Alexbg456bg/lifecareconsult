@@ -513,7 +513,7 @@ export class MissionWorld {
       if (!node.visible) return
       const fit = node.userData.fit as number
       node.scale.setScalar(fit * grow)
-      node.rotation.set(0.62, 0.7 + Math.sin(time * 0.5) * 0.5 + (t - sc.stop) * 1.2, 0, 'XYZ')
+      node.rotation.set(sc.pest === 'mouse' ? 0.4 : sc.pest === 'flea' ? 0.5 : 0.92, 0.7 + Math.sin(time * 0.5) * 0.5 + (t - sc.stop) * 1.2, 0, 'XYZ')
       node.position.z = 0.02
     })
 

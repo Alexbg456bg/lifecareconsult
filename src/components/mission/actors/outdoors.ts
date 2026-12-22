@@ -115,7 +115,7 @@ function tree(b: SceneBuilder, at: Vec3, h: number, tint: string, random: () => 
       const k = i / blobs
       const r = h * 0.2 * (1 - k * 0.45) * random() ** 0.5
       const radius = h * (0.21 - k * 0.055) * (0.8 + random() * 0.4)
-      const g = foliage(radius, i * 3.1)
+      const g = foliage(radius, i * 3.1, blobs > 6 ? 3 : 2)
       const c = new THREE.Color(tint).offsetHSL((random() - 0.5) * 0.03, 0, (random() - 0.5) * 0.05)
       b.add(g, { at: [Math.cos(a) * r, h * (0.56 + k * 0.4), Math.sin(a) * r], color: `#${c.getHexString()}`, surface: 'matte', ao: 0.5 })
       crowns.push({ x: at[0] + Math.cos(a - turn) * r, y: at[1] + h * (0.56 + k * 0.4), z: at[2] + Math.sin(a - turn) * r, r: radius, color: c, hedge: false })
@@ -142,15 +142,15 @@ export function buildLandscape(compact: boolean): BuiltPart[] {
     // Далечна горичка: разчупва голите хълмове и дава дълбочина
     for (let i = 0; i < (compact ? 24 : 58); i += 1) {
       const a = random() * Math.PI * 2
-      const r = 44 + random() * 34
+      const r = 58 + random() * 30
       const x = Math.cos(a) * r
       const z = -40 + Math.sin(a) * (r + 22)
       if (Math.abs(x) < 15) continue
-      const h = 3.4 + random() * 3
-      const color = ['#6b9668', '#7da26a', '#5f8b66'][i % 3]
+      const h = 4 + random() * 3.4
+      const color = ['#6d9a5c', '#7fa663', '#5f8f58'][i % 3]
       b.cylinder(0.12, 0.2, h * 0.5, { at: [x, -0.1, z], segments: 6, color: '#6b5a4a' })
       for (let k = 0; k < (compact ? 2 : 3); k += 1)
-        b.add(foliage(h * (0.3 - k * 0.045), i * 1.7 + k, 2), { at: [x + (random() - 0.5) * h * 0.32, h * (0.5 + k * 0.2), z + (random() - 0.5) * h * 0.3], color, ao: 0.45 })
+        b.add(foliage(h * (0.3 - k * 0.045), i * 1.7 + k, 2), { at: [x + (random() - 0.5) * h * 0.32, h * (0.5 + k * 0.2), z + (random() - 0.5) * h * 0.3], scale: [1.15, 0.95, 1.15], color, ao: 0.45 })
     }
     // Дървета покрай улицата
     const spots: Vec3[] = [
@@ -184,7 +184,7 @@ export function buildYard(compact: boolean): BuiltPart[] {
       const radius = 0.66 + random() * 0.22
       const at: Vec3 = [HEDGE[0] + 1.35 + random() * 0.3, 0.55, -76.6 - i * (compact ? 1.45 : 0.78)]
       const color = i % 2 ? '#4f7d35' : '#5d8c3c'
-      b.add(foliage(radius, i * 2.3), { at, color, ao: 0.55 })
+      b.add(foliage(radius, i * 2.3, compact ? 2 : 3), { at, color, ao: 0.55 })
       crowns.push({ x: at[0], y: at[1], z: at[2], r: radius, color: new THREE.Color(color), hedge: true })
     }
     // Широките листа, на чиито върхове чакат кърлежите

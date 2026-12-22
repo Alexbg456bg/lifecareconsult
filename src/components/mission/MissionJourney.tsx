@@ -45,8 +45,8 @@ function Poster({ id, alt, eager = false }: { id: string; alt: string; eager?: b
   )
 }
 
-const ARRIVAL_ALT = 'Двама ДДД техници с бели защитни гащеризони пред служебния бус на здрачаване, зад тях свети стопанска постройка.'
-const FINAL_ALT = 'Двамата техници пред къщата сутринта, в чист и спокоен двор.'
+const ARRIVAL_ALT = 'Двама ДДД техници с бели защитни гащеризони пред служебния бус в слънчева сутрин, зад тях стопанска постройка с отворени врати.'
+const FINAL_ALT = 'Двамата техници пред къщата в слънчев следобед, в чист и спокоен двор.'
 
 export function MissionJourney({ intro, finale }: { intro: ReactNode; finale: ReactNode }) {
   const reducedMotion = useMediaQuery(REDUCED_MOTION_QUERY)
