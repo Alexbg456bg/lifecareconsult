@@ -63,7 +63,7 @@ export function MissionJourney({ intro, finale }: { intro: ReactNode; finale: Re
   const rootRef = useRef<HTMLDivElement>(null)
   const storyRef = useRef(0)
   const anchorsRef = useRef<number[]>([])
-  const freeRef = useRef<number[]>([])
+  const freeRef = useRef<Array<[top: number, bottom: number]>>([])
 
   const possible = webgl && !failed
   const motion = possible && (choice ? choice === 'on' : !reducedMotion)
@@ -125,11 +125,11 @@ export function MissionJourney({ intro, finale }: { intro: ReactNode; finale: Re
       freeRef.current = sections.map((section, i) => {
         const view = section.querySelector<HTMLElement>('.mission__view')
         const copy = section.querySelector<HTMLElement>('.mission__copy')
-        if (!view || !copy) return 0.5
+        if (!view || !copy) return [0, 1]
         const style = getComputedStyle(view)
-        if (i === sections.length - 1) return (bar + parseFloat(style.paddingTop)) / 2 / vh
+        if (i === sections.length - 1) return [bar / vh, parseFloat(style.paddingTop) / vh]
         // Сцената е между долния край на плочата с текста и маршрута.
-        return Math.min(0.78, (copy.offsetHeight + vh - parseFloat(style.paddingBottom)) / 2 / vh)
+        return [Math.min(0.72, copy.offsetHeight / vh), 1 - (parseFloat(style.paddingBottom) - 8) / vh]
       })
       update()
     }

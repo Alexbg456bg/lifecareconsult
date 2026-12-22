@@ -13,8 +13,8 @@ import { VAN_ARRIVAL, VAN_FINAL } from './journey'
 export type MissionSceneProps = {
   /** Време на историята в „сцени“ (0..7), движи се от скрола */
   storyRef: RefObject<number>
-  /** Портретен екран: за всяка сцена — центърът на мястото над текста (0..1 от височината) */
-  freeRef: RefObject<number[]>
+  /** Портретен екран: за всяка сцена — горна и долна граница на мястото извън текста (0..1 от височината) */
+  freeRef: RefObject<Array<[top: number, bottom: number]>>
   compact: boolean
   /** false, когато 3D секцията е извън екрана */
   active: boolean
@@ -25,6 +25,7 @@ export type MissionSceneProps = {
   onLost: () => void
 }
 
+const FULL: [number, number] = [0, 1]
 const VAN_LOGO = { x: 1.03, y: 1.25, z: 0.7, size: 0.92 }
 
 function World({ storyRef, freeRef, compact, onReady, onCut }: MissionSceneProps) {
@@ -68,7 +69,7 @@ function World({ storyRef, freeRef, compact, onReady, onCut }: MissionSceneProps
       van.current.rotation.y = place.ry
       van.current.visible = st.shown < 1 || st.shown > 5
     }
-    world.update(st.shown, clock.elapsedTime, camera as THREE.PerspectiveCamera, scene, size.width, size.height, freeRef.current?.[Math.round(st.shown)] ?? 0.5, {
+    world.update(st.shown, clock.elapsedTime, camera as THREE.PerspectiveCamera, scene, size.width, size.height, freeRef.current?.[Math.round(st.shown)] ?? FULL, {
       farm: farm.current,
       block: block.current,
       home: home.current,

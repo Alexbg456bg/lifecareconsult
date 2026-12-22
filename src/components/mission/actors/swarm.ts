@@ -1,8 +1,7 @@
 import * as THREE from 'three'
 
-import { surfaces } from '../kit/surfaces'
 import { clamp01, smooth } from '../timeline'
-import { pestGeometry, type PestKind } from './pests'
+import { pestGeometry, pestMaterial, type PestKind } from './pests'
 import type { Vec3 } from '../kit/builder'
 
 /**
@@ -91,14 +90,26 @@ function jumping(origin: Vec3, spread: number): Place {
   }
 }
 
-/** Гризачи около купчина зърно: стоят по края ѝ, гледат навътре и гризат. */
-function nibbling(center: Vec3, radius: number): Place {
+/** Гризачи край разсипаното зърно: полупрофил към камерата, за да се познават по силуета. */
+function nibbling(center: Vec3, spots: Array<[x: number, z: number, heading: number]>): Place {
   return (i, time, out) => {
-    const a = 2.5 + i * 0.78 + Math.sin(time * 0.35 + i * 2) * 0.09
-    const r = radius + (i % 2) * 0.16
-    out.pos.set(center[0] + Math.cos(a) * r, center[1], center[2] + Math.sin(a) * r)
-    out.forward.set(center[0] - out.pos.x, 0.06 + Math.sin(time * 9 + i * 3) * 0.05, center[2] - out.pos.z).normalize()
+    const [x, z, heading] = spots[i % spots.length]
+    const h = heading + Math.sin(time * 0.5 + i * 2) * 0.1
+    out.pos.set(center[0] + x, center[1], center[2] + z)
+    out.forward.set(Math.sin(h), 0.03 + Math.sin(time * 8 + i * 3) * 0.035, Math.cos(h)).normalize()
     out.up.set(0, 1, 0)
+  }
+}
+
+/** Кърлежи по върховете на широки листа: чакат, като леко местят тялото си. */
+function questing(spots: Array<{ at: Vec3; up: Vec3; heading: number }>): Place {
+  return (i, time, out) => {
+    const { at, up, heading } = spots[i % spots.length]
+    const h = heading + Math.sin(time * 0.6 + i * 1.9) * 0.18
+    out.up.set(...up).normalize()
+    out.pos.set(...at).addScaledVector(out.up, 0.004)
+    out.forward.set(Math.sin(h), 0, Math.cos(h))
+    out.forward.addScaledVector(out.up, -out.forward.dot(out.up)).normalize()
   }
 }
 
@@ -112,44 +123,84 @@ export type SwarmSpec = {
 }
 
 export function swarmSpecs(farm: number, block: number, home: number, hedge: Vec3, compact: boolean): Record<PestKind, SwarmSpec> {
-  const n = (full: number) => (compact ? Math.ceil(full * 0.6) : full)
-  const ants = n(34)
+  const n = (full: number) => (compact ? Math.ceil(full * 0.7) : full)
+  const ants = n(15)
   return {
-    mouse: { kind: 'mouse', count: 4, size: 0.24, place: nibbling([3.3, 0.01, farm + 0.6], 0.78), refuge: [6.4, 0.02, farm + 1.8] },
-    roach: { kind: 'roach', count: n(11), size: 0.115, place: onPlane([2.93, 0.85, block + 4], [0, 1, 0], [0, 0, 1], 0.62, 0.62, 0.75), refuge: [3.2, 0.05, block + 3.8] },
+    mouse: {
+      kind: 'mouse',
+      count: 4,
+      size: 0.5,
+      place: nibbling([3.3, 0.012, farm + 0.6], [[-0.92, 0.52, 1.35], [-0.35, 1.02, 2.3], [-1.18, -0.12, 0.75], [0.52, 0.98, -1.9]]),
+      refuge: [6.4, 0.02, farm + 1.8],
+    },
+    roach: { kind: 'roach', count: n(9), size: 0.26, place: onPlane([2.9, 0.86, block + 4], [0, 1, 0], [0, 0, 1], 0.6, 0.55, 0.5), refuge: [3.2, 0.05, block + 3.8] },
     ant: {
       kind: 'ant',
       count: ants,
-      size: 0.058,
+      size: 0.165,
       place: onTrail(
-        [[3.46, 0.012, block - 5.1], [3.44, 0.012, block - 3.55], [3.515, 0.05, block - 3.5], [3.515, 0.925, block - 3.35], [3.75, 0.93, block - 3.1], [3.95, 0.93, block - 2.8]],
+        [[3.3, 0.012, block - 5.1], [3.28, 0.012, block - 3.6], [3.515, 0.05, block - 3.45], [3.515, 0.925, block - 3.3], [3.7, 0.93, block - 3.1], [3.95, 0.93, block - 2.7]],
         [[0, 1, 0], [0, 1, 0], [-1, 0, 0], [0, 1, 0], [0, 1, 0]],
         ants,
-        0.16,
+        0.11,
       ),
-      refuge: [3.5, 0.01, block - 5.1],
+      refuge: [3.4, 0.01, block - 5.1],
     },
-    bedbug: { kind: 'bedbug', count: n(9), size: 0.062, place: onPlane([2.86, 0.552, home + 0.6], [0, 0, 1], [1, 0, 0], 0.55, 0.17, 0.35), refuge: [2.6, 0.42, home + 0.1] },
-    flea: { kind: 'flea', count: n(10), size: 0.06, place: jumping([-2.2, 0.035, home - 2.35], 0.75), refuge: [-3.3, 0.03, home - 2.8] },
-    tick: { kind: 'tick', count: n(6), size: 0.07, place: onPlane([hedge[0] - 0.5, 0.42, hedge[2] + 0.1], [0, 1, 0], [0, 0, 1], 0.24, 0.75, 0.22), refuge: [hedge[0] + 0.6, 0, hedge[2]] },
+    bedbug: { kind: 'bedbug', count: n(8), size: 0.165, place: onPlane([2.88, 0.553, home + 0.62], [0, 0, 1], [1, 0, 0], 0.52, 0.17, 0.25), refuge: [2.6, 0.42, home + 0.1] },
+    flea: { kind: 'flea', count: n(8), size: 0.18, place: jumping([-2.2, 0.035, home - 2.35], 0.72), refuge: [-3.3, 0.03, home - 2.8] },
+    tick: { kind: 'tick', count: TICK_LEAVES.length, size: 0.17, place: questing(TICK_LEAVES.map(({ tip, up, heading }) => ({ at: [hedge[0] + tip[0], tip[1], hedge[2] + tip[2]], up, heading }))), refuge: [hedge[0] + 0.6, 0, hedge[2]] },
   }
 }
 
+/** Широките листа в двора, на които стоят кърлежите (спрямо HEDGE). Листата ги строи outdoors.ts. */
+export const TICK_LEAVES: Array<{ root: Vec3; tip: Vec3; up: Vec3; heading: number }> = [
+  { root: [-0.35, 0, 0.5], tip: [-0.78, 0.66, 0.62], up: [-0.42, 0.86, 0.3], heading: -1.1 },
+  { root: [-0.4, 0, -0.1], tip: [-0.72, 0.9, 0.0], up: [-0.45, 0.84, 0.3], heading: 0.9 },
+  { root: [-0.45, 0, 1.1], tip: [-0.95, 0.42, 1.22], up: [-0.4, 0.86, 0.32], heading: -0.5 },
+  { root: [-0.4, 0, -0.75], tip: [-0.86, 0.58, -0.62], up: [-0.42, 0.86, 0.28], heading: 2.0 },
+]
+
+/** Мека контактна сянка: еднаква на телефон и десктоп, за да „стъпват“ на повърхността. */
+let blob: THREE.Texture | null = null
+export function contactShadow(): THREE.Texture {
+  if (blob) return blob
+  const canvas = document.createElement('canvas')
+  canvas.width = canvas.height = 64
+  const ctx = canvas.getContext('2d')
+  if (ctx) {
+    const g = ctx.createRadialGradient(32, 32, 2, 32, 32, 32)
+    g.addColorStop(0, 'rgba(30,22,18,1)')
+    g.addColorStop(0.45, 'rgba(30,22,18,0.62)')
+    g.addColorStop(1, 'rgba(30,22,18,0)')
+    ctx.fillStyle = g
+    ctx.fillRect(0, 0, 64, 64)
+  }
+  blob = new THREE.CanvasTexture(canvas)
+  blob.colorSpace = THREE.SRGBColorSpace
+  return blob
+}
+
 export class Swarm {
-  readonly mesh: THREE.InstancedMesh
+  readonly root = new THREE.Group()
+  private mesh: THREE.InstancedMesh
+  private shade: THREE.InstancedMesh
   private spec: SwarmSpec
   private refuge: THREE.Vector3
 
   constructor(spec: SwarmSpec, shadows: boolean) {
     this.spec = spec
     this.refuge = new THREE.Vector3(...spec.refuge)
-    this.mesh = new THREE.InstancedMesh(pestGeometry(spec.kind), surfaces().gloss, spec.count)
+    this.mesh = new THREE.InstancedMesh(pestGeometry(spec.kind), new THREE.MeshStandardMaterial(pestMaterial(spec.kind)), spec.count)
     this.mesh.castShadow = shadows
     this.mesh.frustumCulled = false
+    const quad = new THREE.PlaneGeometry(0.95, 1.5).rotateX(-Math.PI / 2)
+    this.shade = new THREE.InstancedMesh(quad, new THREE.MeshBasicMaterial({ map: contactShadow(), transparent: true, opacity: 0.5, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4 }), spec.count)
+    this.shade.frustumCulled = false
+    this.root.add(this.shade, this.mesh)
   }
 
   update(time: number, control: number) {
-    const { spec, mesh } = this
+    const { spec, mesh, shade } = this
     for (let i = 0; i < spec.count; i += 1) {
       spec.place(i, time, slot)
       const k = clamp01(control * 1.5 - (i / spec.count) * 0.5)
@@ -162,10 +213,13 @@ export class Swarm {
       right.crossVectors(slot.up, slot.forward).normalize()
       slot.forward.crossVectors(right, slot.up)
       m.makeBasis(right, slot.up, slot.forward)
-      const s = spec.size * (0.85 + ((i * 7) % 5) * 0.075) * (1 - smooth(0.7, 1, k))
+      const s = spec.size * (i === 0 ? 1.2 : 0.82 + ((i * 7) % 5) * 0.06) * (1 - smooth(0.7, 1, k))
       m.scale(scaleV.setScalar(Math.max(1e-4, s))).setPosition(slot.pos)
       mesh.setMatrixAt(i, m)
+      // Подскочилата бълха оставя сянката си на килима, по-малка и на място.
+      if (spec.kind === 'flea') m.scale(scaleV.setScalar(Math.max(0.2, 1 - (slot.pos.y - 0.035) * 2.4))).setPosition(slot.pos.x, 0.036, slot.pos.z)
+      shade.setMatrixAt(i, m)
     }
-    mesh.instanceMatrix.needsUpdate = true
+    mesh.instanceMatrix.needsUpdate = shade.instanceMatrix.needsUpdate = true
   }
 }

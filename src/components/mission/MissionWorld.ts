@@ -3,10 +3,10 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js'
 
 import { BaitStation } from './actors/BaitStation'
 import { buildGrass, buildLandscape, buildYard } from './actors/outdoors'
-import { pestGeometry } from './actors/pests'
+import { pestGeometry, pestMaterial } from './actors/pests'
 import { Swarm, swarmSpecs } from './actors/swarm'
 import { Technician, type PoseName } from './actors/Technician'
-import { CAMERA, HEDGE, INSPECTOR, KEY_LIGHT, LAST, SCENES, SKY, SPRAYER, STATIONS, VISIBLE, type ActorScript } from './journey'
+import { CAMERA, HEDGE, PORTRAIT, INSPECTOR, KEY_LIGHT, LAST, SCENES, SKY, SPRAYER, STATIONS, VISIBLE, type ActorScript } from './journey'
 import type { BuiltPart } from './kit/builder'
 import { surfaces } from './kit/surfaces'
 import { LAMPS, SET_Z } from './missionLayout'
@@ -142,6 +142,7 @@ export class MissionWorld {
   private fog = new THREE.Fog('#57434a', 14, 78)
   private cam: number[] = []
   private keyV: number[] = []
+  private portraitV: number[] = []
   private skyV: number[] = []
   private look = new THREE.Vector3()
   private target = new THREE.Vector3()
@@ -188,12 +189,12 @@ export class MissionWorld {
 
     const specs = swarmSpecs(SET_Z.farm, SET_Z.block, SET_Z.home, HEDGE, compact)
     this.swarms = SCENES.map((scene) => new Swarm(specs[scene.pest], shadows))
-    this.swarms.forEach((s) => this.root.add(s.mesh))
+    this.swarms.forEach((s) => this.root.add(s.root))
 
     // „Лупата“: увеличен вредител в червен пръстен — познава се, без да се навираме в него.
     const disc = new THREE.Mesh(
       new THREE.CircleGeometry(1, 56),
-      new THREE.MeshBasicMaterial({ color: '#0f0d0c', transparent: true, opacity: 0.84, depthTest: false, depthWrite: false, fog: false }),
+      new THREE.MeshBasicMaterial({ color: '#fbf5ec', transparent: true, opacity: 0.96, toneMapped: false, depthTest: false, depthWrite: false, fog: false }),
     )
     disc.renderOrder = 20
     disc.onBeforeRender = (renderer) => renderer.clearDepth()
@@ -209,9 +210,8 @@ export class MissionWorld {
       tick.renderOrder = 21
       this.lensRoot.add(tick)
     }
-    const lensMaterial = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.32, transparent: true, fog: false, envMapIntensity: 1, emissive: '#6b4a38', emissiveIntensity: 0.32 })
     for (const scene of SCENES) {
-      const mesh = new THREE.Mesh(pestGeometry(scene.pest), lensMaterial)
+      const mesh = new THREE.Mesh(pestGeometry(scene.pest), new THREE.MeshStandardMaterial({ ...pestMaterial(scene.pest), transparent: true, fog: false }))
       mesh.geometry.computeBoundingBox()
       const box = mesh.geometry.boundingBox!
       const center = box.getCenter(new THREE.Vector3())
@@ -322,7 +322,7 @@ export class MissionWorld {
     }
   }
 
-  update(t: number, time: number, camera: THREE.PerspectiveCamera, scene: THREE.Scene, width: number, height: number, free: number, sets: Partial<Record<'farm' | 'block' | 'home', THREE.Object3D | null>>) {
+  update(t: number, time: number, camera: THREE.PerspectiveCamera, scene: THREE.Scene, width: number, height: number, free: [top: number, bottom: number], sets: Partial<Record<'farm' | 'block' | 'home', THREE.Object3D | null>>) {
     const s = dwell(t)
 
     // ---------- Камера ----------
@@ -331,18 +331,21 @@ export class MissionWorld {
     const portrait = aspect < 0.9
     camera.position.set(this.cam[0] + Math.sin(time * 0.31) * 0.025, this.cam[1] + Math.sin(time * 0.43) * 0.018, this.cam[2])
     this.look.set(this.cam[3], this.cam[4], this.cam[5])
+    PORTRAIT.sample(s, this.portraitV)
+    const pv = this.portraitV
+    if (portrait) this.look.add(this.a.set(pv[1], pv[2], pv[3]))
     camera.lookAt(this.look)
-    const wide = (2 * Math.atan(Math.tan((23 * Math.PI) / 180) / aspect) * 180) / Math.PI
+    const wide = (2 * Math.atan(Math.tan((pv[0] * Math.PI) / 180) / aspect) * 180) / Math.PI
     const fov = portrait ? Math.min(74, wide) : aspect < 1.4 ? 48 : 42
     camera.near = 0.08
     camera.far = 190
     camera.aspect = aspect
     camera.fov = fov
-    // Мястото на текста: вляво на широк екран, долу на телефон — действието се измества встрани от него.
+    // Мястото на текста: вляво на широк екран, горе на телефон — действието се измества встрани от него.
     const travel = 1 - smooth(0.22, 0.42, Math.abs(t - Math.round(t)))
     const shift = travel * (portrait ? 0 : aspect < 1.4 ? 0.18 : 0.205)
-    // free: центърът на свободното от текст място (0 = горе, 1 = долу)
-    const lift = portrait ? (0.47 - free) * travel : 0
+    // Портрет: погледът пада в свободната от текст ивица.
+    const lift = portrait ? (0.5 - mix(free[0], free[1], pv[4])) * travel : 0
     camera.setViewOffset(width, height, -shift * width, lift * height, width, height)
     camera.updateMatrixWorld()
 
@@ -394,8 +397,8 @@ export class MissionWorld {
     SCENES.forEach((sc, i) => {
       const d = t - sc.stop
       const swarm = this.swarms[i]
-      swarm.mesh.visible = d > -0.6 && d < 0.4
-      if (swarm.mesh.visible) swarm.update(time, sc.pest === 'mouse' ? smooth(-0.02, 0.2, d) : smooth(0.02, 0.24, d))
+      swarm.root.visible = d > -0.6 && d < 0.4
+      if (swarm.root.visible) swarm.update(time, sc.pest === 'mouse' ? smooth(-0.02, 0.2, d) : smooth(0.02, 0.24, d))
       if (Math.abs(d) < 0.5) {
         active = i
         action = d
@@ -438,7 +441,7 @@ export class MissionWorld {
 
     this.updateSpray(time, jet ? windowed(-0.12, -0.02, 0.14, 0.22, action) : 0)
     this.updateStations(t)
-    this.updateLens(t, time, camera, portrait, active, working, width, height)
+    this.updateLens(t, time, camera, portrait, active, working, width, height, free[0])
 
     this.sky.position.copy(camera.position)
     this.sky.scale.setScalar(150)
@@ -478,7 +481,7 @@ export class MissionWorld {
     })
   }
 
-  private updateLens(t: number, time: number, camera: THREE.PerspectiveCamera, portrait: boolean, active: number, working: number, width: number, height: number) {
+  private updateLens(t: number, time: number, camera: THREE.PerspectiveCamera, portrait: boolean, active: number, working: number, width: number, height: number, top: number) {
     const k = active >= 0 ? working : 0
     this.lensRoot.visible = k > 0.01
     this.ring.visible = k > 0.01
@@ -486,9 +489,9 @@ export class MissionWorld {
     const sc = SCENES[active]
 
     // Лупата стои на постоянно място в кадъра: горе вдясно.
-    const px = portrait ? Math.min(92, width * 0.145) : height * 0.1
-    const x = portrait ? 1 - (2 * (px + 20)) / width : 0.76
-    const y = portrait ? 1 - (2 * (px + 94)) / height : 0.5
+    const px = portrait ? Math.min(80, width * 0.105) : height * 0.092
+    const x = portrait ? 1 - (2 * (px + 16)) / width : 0.8
+    const y = portrait ? 1 - 2 * top - (2 * (px + 18)) / height : 0.5
     this.a.set(x, y, 0.5).unproject(camera).sub(camera.position).normalize()
     const depth = 1.1
     const along = depth / this.a.dot(camera.getWorldDirection(this.b))

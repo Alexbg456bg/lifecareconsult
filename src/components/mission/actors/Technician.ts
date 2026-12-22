@@ -3,6 +3,7 @@ import * as THREE from 'three'
 import { buildParts, type SceneBuilder } from '../kit/builder'
 import { surfaces } from '../kit/surfaces'
 import { clamp01, mix } from '../timeline'
+import { contactShadow } from './swarm'
 
 /**
  * ДДД техник: бял гащеризон с логото, маска с филтри, очила, ръкавици и ботуши — като истинския екип.
@@ -40,6 +41,9 @@ const axis = new THREE.Vector3()
 const upperDir = new THREE.Vector3()
 const lowerDir = new THREE.Vector3()
 const q1 = new THREE.Quaternion()
+const hoseEnd = new THREE.Vector3()
+const HOSE_ROWS = 20
+const HOSE_RING = 7
 const q2 = new THREE.Quaternion()
 
 /** Двузвенна IK: `from` и `goal` са в пространството на родителя, `pole` сочи накъде се сгъва ставата. */
@@ -66,10 +70,68 @@ export type TechnicianOptions = {
   shadows: boolean
 }
 
-const SUIT = '#e6e3df'
-const SUIT_SEAM = '#cbc6c0'
+const SUIT = '#d3d9de'
+const SUIT_SEAM = '#aab3ba'
+/** Светлосинята лента на ципа, като на истинските гащеризони на екипа */
+const ZIP = '#6fa3cf'
 const RED = '#c80f0f'
 const BLACK = '#191716'
+
+/**
+ * Плат: профил [радиус, височина] с меки диагонални гънки, по-дълбоки там, където ръкавът или крачолът се събира.
+ * `folds` са местата (по височина), около които платът се набира.
+ */
+function cloth(profile: Array<[number, number]>, seed: number, depth: number, folds: number[] = []) {
+  const curve = new THREE.CatmullRomCurve3(profile.map(([r, y]) => new THREE.Vector3(r, y, 0)), false, 'centripetal')
+  const rows = 34
+  const ring = 34
+  const pts = curve.getPoints(rows).map((p) => new THREE.Vector2(Math.max(0, p.x), p.y))
+  const g = new THREE.LatheGeometry(pts, ring)
+  const pos = g.getAttribute('position')
+  for (let i = 0; i < pos.count; i += 1) {
+    const x = pos.getX(i)
+    const y = pos.getY(i)
+    const z = pos.getZ(i)
+    const r = Math.hypot(x, z)
+    if (r < 0.02) continue
+    const a = Math.atan2(z, x)
+    let gather = 0.35
+    for (const f of folds) gather += Math.exp(-(((y - f) / 0.055) ** 2))
+    const wave = Math.sin(y * 74 + Math.sin(a * 2 + seed) * 2.6 + seed) * 0.6 + Math.sin(y * 41 - a * 3 + seed * 2.1) * 0.5 + Math.sin(a * 5 + y * 23 + seed * 3.3) * 0.32
+    const k = 1 + (wave * depth * Math.min(1.5, gather)) / r
+    pos.setX(i, x * k)
+    pos.setZ(i, z * k)
+  }
+  g.computeVertexNormals()
+  // Първата и последната колона са едно и също място — общи нормали, за да няма видим шев.
+  const n = g.getAttribute('normal')
+  for (let j = 0; j <= rows; j += 1) {
+    const b = ring * (rows + 1) + j
+    v1.set(n.getX(j) + n.getX(b), n.getY(j) + n.getY(b), n.getZ(j) + n.getZ(b)).normalize()
+    n.setXYZ(j, v1.x, v1.y, v1.z)
+    n.setXYZ(b, v1.x, v1.y, v1.z)
+  }
+  return g
+}
+
+/** Материалът на гащеризона: контурът потъмнява леко, затова белият силует се чете и пред светла стена. */
+let suit: THREE.MeshStandardMaterial | null = null
+function suitMaterial() {
+  if (suit) return suit
+  suit = (surfaces().suit as THREE.MeshStandardMaterial).clone()
+  suit.roughness = 0.74
+  suit.bumpScale = 1.6
+  suit.envMapIntensity = 0.8
+  suit.onBeforeCompile = (shader) => {
+    shader.fragmentShader = shader.fragmentShader.replace(
+      '#include <opaque_fragment>',
+      `float facing = clamp(dot(normalize(normal), normalize(vViewPosition)), 0.0, 1.0);
+      outgoingLight *= mix(vec3(0.5, 0.56, 0.64), vec3(1.0), smoothstep(0.0, 0.62, facing));
+      #include <opaque_fragment>`,
+    )
+  }
+  return suit
+}
 
 export class Technician {
   readonly root = new THREE.Group()
@@ -85,39 +147,62 @@ export class Technician {
   private legs: Array<{ upper: THREE.Group; lower: THREE.Group; foot: THREE.Group }> = []
   private pose: Pose = [...POSES.stand]
   private scale: number
+  private shade: THREE.Mesh
+  /** Маркучът от резервоара до пръскачката, в пространството на трупа */
+  private hose: THREE.Mesh | null = null
 
   constructor(o: TechnicianOptions) {
     this.scale = o.height / 1.8
     this.root.scale.setScalar(this.scale)
     this.root.add(this.body)
     this.body.add(this.torso)
+    // Мека сянка под краката: на телефон няма истински сенки, а без нея фигурите „висят“.
+    this.shade = new THREE.Mesh(
+      new THREE.PlaneGeometry(1.15, 1.15).rotateX(-Math.PI / 2),
+      new THREE.MeshBasicMaterial({ map: contactShadow(), transparent: true, opacity: o.shadows ? 0.42 : 0.62, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4 }),
+    )
+    this.shade.position.y = 0.014
+    this.root.add(this.shade)
 
     this.attach(this.torso, o.shadows, (b) => {
       // Таз и трупът на гащеризона
-      b.sphere(0.165, { at: [0, -0.01, 0], scale: [1.06, 0.78, 0.86], color: SUIT, surface: 'suit', ao: 0.1, tile: 0.5 })
-      b.lathe(
-        [[0, -0.04], [0.15, -0.03], [0.182, 0.03], [0.176, 0.1], [0.166, 0.16], [0.18, 0.2], [0.196, 0.3], [0.204, 0.4], [0.186, 0.47], [0.13, 0.525], [0.07, 0.56], [0, 0.57]],
-        { scale: [1.05, 1, 0.76], color: SUIT, surface: 'suit', ao: 0.14, tile: 0.5 },
+      const torso = cloth(
+        [[0, -0.115], [0.1, -0.11], [0.166, -0.07], [0.186, 0.0], [0.188, 0.07], [0.176, 0.12], [0.164, 0.155], [0.176, 0.19], [0.196, 0.27], [0.208, 0.36], [0.2, 0.43], [0.16, 0.495], [0.1, 0.54], [0.06, 0.56], [0, 0.565]],
+        o.role === 'sprayer' ? 1.4 : 4.2,
+        0.0052,
+        [0.06, 0.155, 0.24],
       )
-      for (const s of [-1, 1]) b.sphere(0.088, { at: [s * 0.2, 0.455, 0], scale: [1, 0.95, 0.92], color: SUIT, surface: 'suit', ao: 0, tile: 0.5 })
-      // Ластик на кръста, цип, яка
-      b.lathe([[0.168, 0.145], [0.174, 0.155], [0.174, 0.175], [0.168, 0.185]], { scale: [1.06, 1, 0.77], color: SUIT_SEAM, surface: 'suit', ao: 0 })
-      b.box(0.012, 0.44, 0.012, { at: [0, 0.08, 0.139], rot: [0.03, 0, 0], color: SUIT_SEAM, ao: 0 })
-      b.lathe([[0.075, 0.53], [0.098, 0.54], [0.1, 0.585], [0.078, 0.6]], { color: SUIT, surface: 'suit', ao: 0.1 })
+      b.add(torso, { scale: [1.06, 1, 0.76], color: SUIT, surface: 'suit', ao: 0.16, tile: 0.5 })
+      for (const s of [-1, 1]) b.sphere(0.086, { at: [s * 0.176, 0.452, 0], scale: [1.15, 0.82, 0.95], color: SUIT, surface: 'suit', ao: 0, tile: 0.5, segments: 22 })
+      // Набран ластик на кръста, капак на ципа с лента, яка
+      b.lathe([[0.166, 0.14], [0.171, 0.146], [0.166, 0.152], [0.171, 0.158], [0.166, 0.164], [0.171, 0.17], [0.166, 0.176]], { scale: [1.06, 1, 0.78], color: SUIT_SEAM, surface: 'suit', ao: 0 })
+      b.tube([[0, -0.04, 0.148], [0, 0.06, 0.15], [0, 0.155, 0.135], [0, 0.26, 0.153], [0, 0.36, 0.16], [0, 0.45, 0.142], [0, 0.53, 0.088]], 0.015, { scale: [1.15, 1, 1], color: SUIT, surface: 'suit', radial: 8, segments: 26, ao: 0 })
+      b.tube([[0.008, -0.04, 0.16], [0.008, 0.06, 0.163], [0.008, 0.155, 0.149], [0.008, 0.26, 0.166], [0.008, 0.36, 0.174], [0.008, 0.45, 0.155], [0.008, 0.53, 0.1]], 0.0046, { color: ZIP, radial: 6, segments: 26, ao: 0 })
+      b.box(0.012, 0.026, 0.006, { at: [0.008, 0.49, 0.133], round: 0.002, color: '#8d969d', surface: 'metal', ao: 0 })
+      b.lathe([[0.075, 0.52], [0.1, 0.53], [0.106, 0.56], [0.1, 0.592], [0.08, 0.6]], { color: SUIT, surface: 'suit', ao: 0.1 })
       if (o.role === 'sprayer') {
         // Гръбна пръскачка с презрамки
-        b.box(0.35, 0.44, 0.19, { at: [0, 0.06, -0.255], round: 0.055, color: '#ece7df', surface: 'gloss' })
-        b.box(0.37, 0.09, 0.21, { at: [0, 0.03, -0.255], round: 0.03, color: BLACK, surface: 'gloss' })
-        b.cylinder(0.062, 0.066, 0.055, { at: [0, 0.495, -0.255], color: RED, surface: 'gloss' })
-        b.box(0.022, 0.26, 0.01, { at: [0.13, 0.17, -0.353], color: '#c9c2b8', ao: 0 })
+        b.box(0.36, 0.4, 0.17, { at: [0, 0.09, -0.262], round: 0.07, color: '#f2efe6', surface: 'gloss', ao: 0.12 })
+        b.box(0.3, 0.2, 0.19, { at: [0, 0.12, -0.268], round: 0.05, color: '#e7e3d8', surface: 'gloss', ao: 0 })
+        b.box(0.385, 0.1, 0.205, { at: [0, 0.015, -0.26], round: 0.035, color: '#26292c', surface: 'gloss', ao: 0 })
+        b.box(0.4, 0.028, 0.225, { at: [0, 0.108, -0.262], round: 0.012, color: RED, surface: 'gloss', ao: 0 })
+        // Прозорче за нивото, капачка, лост на помпата
+        b.box(0.024, 0.24, 0.012, { at: [0.135, 0.17, -0.35], round: 0.005, color: '#7fb4d6', surface: 'gloss', ao: 0 })
+        for (let k = 0; k < 5; k += 1) b.box(0.016, 0.004, 0.004, { at: [0.108, 0.2 + k * 0.045, -0.353], color: '#7b7f82', ao: 0 })
+        b.cylinder(0.07, 0.075, 0.03, { at: [0, 0.485, -0.262], color: '#26292c', surface: 'gloss' })
+        b.cylinder(0.066, 0.07, 0.045, { at: [0, 0.512, -0.262], color: RED, surface: 'gloss', segments: 14 })
+        b.tube([[0.2, 0.07, -0.25], [0.245, 0.1, -0.16], [0.25, 0.12, -0.02], [0.25, 0.13, 0.1]], 0.011, { color: '#5d6266', surface: 'metal', radial: 7, segments: 16, ao: 0 })
         for (const s of [-1, 1])
-          b.tube([[s * 0.11, 0.42, -0.17], [s * 0.125, 0.55, -0.05], [s * 0.125, 0.5, 0.1], [s * 0.13, 0.32, 0.16], [s * 0.15, 0.12, 0.1], [s * 0.15, 0.08, -0.15]], 0.017, { color: BLACK, radial: 6, segments: 24, ao: 0 })
-        b.tube([[-0.14, 0.08, -0.3], [-0.26, 0.0, -0.2], [-0.27, 0.0, 0.0], [-0.235, 0.05, 0.13]], 0.011, { color: BLACK, radial: 6, segments: 22, ao: 0 })
+          b.tube([[s * 0.12, 0.42, -0.17], [s * 0.14, 0.545, -0.05], [s * 0.15, 0.49, 0.095], [s * 0.16, 0.32, 0.142], [s * 0.168, 0.13, 0.11], [s * 0.155, 0.08, -0.15]], 0.019, { color: '#2b2f33', radial: 8, segments: 24, ao: 0 })
+        for (const s of [-1, 1]) b.box(0.05, 0.03, 0.014, { at: [s * 0.16, 0.33, 0.158], rot: [0, s * 0.5, 0], round: 0.005, color: '#6b7176', surface: 'metal', ao: 0 })
       } else {
         // Колан с калъф и джобове
         b.lathe([[0.176, 0.05], [0.186, 0.055], [0.186, 0.095], [0.176, 0.1]], { scale: [1.06, 1, 0.8], color: BLACK, ao: 0 })
-        b.box(0.09, 0.12, 0.05, { at: [0.17, -0.02, 0.06], rot: [0, 0.9, 0], round: 0.015, color: BLACK })
-        b.box(0.08, 0.1, 0.05, { at: [-0.18, -0.01, 0.03], rot: [0, -1.1, 0], round: 0.015, color: RED })
+        b.box(0.055, 0.04, 0.012, { at: [0, 0.055, 0.152], round: 0.006, color: '#aeb4b8', surface: 'metal', ao: 0 })
+        b.box(0.11, 0.13, 0.06, { at: [0.178, -0.035, 0.05], rot: [0, 1.0, 0], round: 0.018, color: '#2b2f33' })
+        b.box(0.114, 0.05, 0.064, { at: [0.18, 0.05, 0.051], rot: [0, 1.0, 0], round: 0.016, color: '#3c4247' })
+        b.box(0.1, 0.12, 0.055, { at: [-0.186, -0.03, 0.03], rot: [0, -1.15, 0], round: 0.018, color: RED })
+        b.box(0.104, 0.045, 0.058, { at: [-0.188, 0.05, 0.03], rot: [0, -1.15, 0], round: 0.014, color: '#960d0d' })
       }
     })
 
@@ -128,9 +213,10 @@ export class Technician {
       m.rotation.set(rx, ry, 0)
       this.torso.add(m)
     }
-    addLogo(0.135, [0.088, 0.35, 0.156], 0.36, -0.06)
-    if (o.role === 'sprayer') addLogo(0.24, [-0.02, 0.29, -0.353], Math.PI)
-    else addLogo(0.25, [0, 0.32, -0.163], Math.PI, 0)
+    if (o.role === 'sprayer') addLogo(0.118, [0.076, 0.35, 0.171], 0.26, -0.06)
+    else addLogo(0.15, [0.098, 0.35, 0.166], 0.36, -0.06)
+    if (o.role === 'sprayer') addLogo(0.19, [-0.025, 0.225, -0.366], Math.PI)
+    else addLogo(0.25, [0, 0.33, -0.168], Math.PI, 0)
 
     // Глава с качулка, очила и маска с филтри
     this.head.position.set(0, 0.565, 0.005)
@@ -180,18 +266,18 @@ export class Technician {
     for (const s of [1, -1]) {
       const upper = new THREE.Group()
       const lower = new THREE.Group()
-      upper.position.set(s * 0.215, 0.455, 0)
+      upper.position.set(s * 0.208, 0.45, 0)
       lower.position.set(0, -UPPER_ARM, 0)
       upper.add(lower)
       this.torso.add(upper)
       this.attach(upper, o.shadows, (b) => {
-        b.lathe([[0, -0.34], [0.05, -0.325], [0.061, -0.28], [0.066, -0.15], [0.075, -0.03], [0.07, 0.04], [0.035, 0.075], [0, 0.08]], { color: SUIT, surface: 'suit', ao: 0.05, tile: 0.5 })
-        b.lathe([[0.069, -0.165], [0.0725, -0.16], [0.074, -0.13], [0.071, -0.125]], { color: RED, ao: 0 })
+        b.add(cloth([[0, -0.35], [0.045, -0.34], [0.066, -0.29], [0.067, -0.2], [0.071, -0.12], [0.075, -0.03], [0.066, 0.035], [0.035, 0.062], [0, 0.066]], s * 2 + (o.role === 'sprayer' ? 0 : 5), 0.0042, [-0.27, -0.02]), { color: SUIT, surface: 'suit', ao: 0.05, tile: 0.5 })
+        b.lathe([[0.07, -0.172], [0.0765, -0.166], [0.079, -0.128], [0.074, -0.12]], { color: RED, ao: 0 })
       })
       this.attach(lower, o.shadows, (b) => {
-        b.lathe([[0, -0.245], [0.044, -0.24], [0.05, -0.215], [0.057, -0.2], [0.06, -0.08], [0.06, 0], [0.04, 0.045], [0, 0.055]], { color: SUIT, surface: 'suit', ao: 0.05, tile: 0.5 })
+        b.add(cloth([[0, -0.235], [0.04, -0.232], [0.05, -0.215], [0.066, -0.185], [0.066, -0.1], [0.067, -0.01], [0.045, 0.045], [0, 0.056]], s * 3 + 1.7, 0.0044, [-0.17, 0]), { color: SUIT, surface: 'suit', ao: 0.05, tile: 0.5 })
         // Ръкавица
-        b.lathe([[0.036, -0.275], [0.044, -0.25], [0.05, -0.2], [0.053, -0.195], [0.05, -0.19]], { color: o.glove, surface: 'gloss', ao: 0 })
+        b.lathe([[0.034, -0.285], [0.041, -0.262], [0.05, -0.225], [0.0595, -0.192], [0.062, -0.186], [0.058, -0.182]], { color: o.glove, surface: 'gloss', ao: 0 })
         b.box(0.05, 0.085, 0.078, { at: [0, -0.352, 0.004], round: 0.022, color: o.glove, surface: 'gloss', ao: 0 })
         for (let f = 0; f < 4; f += 1)
           b.tube([[0, -0.335, -0.026 + f * 0.0195], [s * -0.012, -0.375, -0.026 + f * 0.0195], [s * -0.036, -0.383, -0.024 + f * 0.019], [s * -0.045, -0.357, -0.022 + f * 0.018]], 0.0105, { color: o.glove, surface: 'gloss', radial: 6, segments: 10, ao: 0 })
@@ -211,11 +297,11 @@ export class Technician {
       lower.add(foot)
       this.body.add(upper)
       this.attach(upper, o.shadows, (b) => {
-        b.lathe([[0, -0.51], [0.06, -0.495], [0.079, -0.45], [0.086, -0.3], [0.1, -0.1], [0.102, 0.0], [0.075, 0.07], [0, 0.09]], { color: SUIT, surface: 'suit', ao: 0.05, tile: 0.5 })
+        b.add(cloth([[0, -0.515], [0.06, -0.5], [0.088, -0.45], [0.09, -0.34], [0.094, -0.22], [0.104, -0.1], [0.108, 0.0], [0.078, 0.07], [0, 0.092]], s * 1.3 + 2, 0.0058, [-0.42, -0.04]), { color: SUIT, surface: 'suit', ao: 0.05, tile: 0.5 })
       })
       this.attach(lower, o.shadows, (b) => {
-        b.lathe([[0.066, -0.25], [0.082, -0.245], [0.088, -0.215], [0.08, -0.14], [0.08, 0], [0.055, 0.05], [0, 0.065]], { color: SUIT, surface: 'suit', ao: 0.1, tile: 0.5 })
-        b.lathe([[0.05, -0.43], [0.064, -0.4], [0.07, -0.26], [0.066, -0.235]], { color: BLACK, surface: 'gloss', ao: 0 })
+        b.add(cloth([[0.06, -0.262], [0.082, -0.262], [0.096, -0.235], [0.093, -0.19], [0.085, -0.12], [0.086, -0.02], [0.06, 0.05], [0, 0.068]], s * 2.2 + 3, 0.0062, [-0.2, -0.01]), { color: SUIT, surface: 'suit', ao: 0.12, tile: 0.5 })
+        b.lathe([[0.05, -0.43], [0.062, -0.4], [0.066, -0.33], [0.073, -0.27], [0.078, -0.262], [0.078, -0.248], [0.068, -0.24]], { color: BLACK, surface: 'gloss', ao: 0 })
       })
       this.attach(foot, o.shadows, (b) => {
         b.box(0.105, 0.09, 0.2, { at: [0, -0.066, -0.005], round: 0.04, color: BLACK, surface: 'gloss', ao: 0 })
@@ -239,19 +325,72 @@ export class Technician {
       this.tip.position.set(0, 0, 0.73)
     } else {
       this.attach(this.tool, o.shadows, (b) => {
-        b.cylinder(0.018, 0.018, 0.15, { at: [0, 0, -0.06], rot: [Math.PI / 2, 0, 0], color: BLACK, surface: 'metal', ao: 0 })
-        b.cylinder(0.03, 0.02, 0.05, { at: [0, 0, 0.09], rot: [Math.PI / 2, 0, 0], color: BLACK, surface: 'metal', ao: 0 })
-        b.cylinder(0.026, 0.026, 0.004, { at: [0, 0, 0.139], rot: [Math.PI / 2, 0, 0], color: '#fff6e0', surface: 'glow' })
+        b.cylinder(0.021, 0.021, 0.16, { at: [0, 0, -0.07], rot: [Math.PI / 2, 0, 0], color: BLACK, surface: 'metal', ao: 0 })
+        b.cylinder(0.038, 0.022, 0.055, { at: [0, 0, 0.085], rot: [Math.PI / 2, 0, 0], color: BLACK, surface: 'metal', ao: 0 })
+        b.cylinder(0.034, 0.034, 0.004, { at: [0, 0, 0.139], rot: [Math.PI / 2, 0, 0], color: '#fff6e0', surface: 'glow' })
       })
       this.tip.position.set(0, 0, 0.145)
     }
     this.tool.add(this.tip)
+    if (o.role === 'sprayer') {
+      const g = new THREE.BufferGeometry()
+      const n = HOSE_ROWS * HOSE_RING
+      g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(n * 3), 3))
+      g.setAttribute('normal', new THREE.BufferAttribute(new Float32Array(n * 3), 3))
+      const index: number[] = []
+      for (let i = 0; i < HOSE_ROWS - 1; i += 1)
+        for (let j = 0; j < HOSE_RING; j += 1) {
+          const a = i * HOSE_RING + j
+          const b = i * HOSE_RING + ((j + 1) % HOSE_RING)
+          index.push(a, b, a + HOSE_RING, b, b + HOSE_RING, a + HOSE_RING)
+        }
+      g.setIndex(index)
+      this.hose = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: '#23272b', roughness: 0.4, side: THREE.DoubleSide }))
+      this.hose.frustumCulled = false
+      this.hose.castShadow = o.shadows
+      this.torso.add(this.hose)
+    }
+  }
+
+  /** Маркуч: от дъното на резервоара край хълбока до дръжката на пръскачката. */
+  private updateHose() {
+    if (!this.hose) return
+    this.hose.visible = this.tool.visible
+    if (!this.hose.visible) return
+    const end = this.tool.localToWorld(hoseEnd.set(0, -0.02, -0.08))
+    this.torso.worldToLocal(end)
+    const pos = this.hose.geometry.getAttribute('position') as THREE.BufferAttribute
+    const nor = this.hose.geometry.getAttribute('normal') as THREE.BufferAttribute
+    const p0 = [-0.17, 0.05, -0.27]
+    const p1 = [-0.46, -0.24, -0.2]
+    const p2 = [end.x - 0.12, end.y - 0.34, end.z - 0.16]
+    const p3 = [end.x, end.y, end.z]
+    const at = (k: number, c: number) => {
+      const m = 1 - k
+      return m * m * m * p0[c] + 3 * m * m * k * p1[c] + 3 * m * k * k * p2[c] + k * k * k * p3[c]
+    }
+    for (let i = 0; i < HOSE_ROWS; i += 1) {
+      const k = i / (HOSE_ROWS - 1)
+      const a = Math.max(0, k - 0.02)
+      const b = Math.min(1, k + 0.02)
+      v1.set(at(b, 0) - at(a, 0), at(b, 1) - at(a, 1), at(b, 2) - at(a, 2)).normalize()
+      upperDir.crossVectors(v1, DOWN).normalize()
+      lowerDir.crossVectors(v1, upperDir)
+      for (let j = 0; j < HOSE_RING; j += 1) {
+        const w = (j / HOSE_RING) * Math.PI * 2
+        axis.copy(upperDir).multiplyScalar(Math.cos(w)).addScaledVector(lowerDir, Math.sin(w))
+        const n = i * HOSE_RING + j
+        nor.setXYZ(n, axis.x, axis.y, axis.z)
+        pos.setXYZ(n, at(k, 0) + axis.x * 0.0115, at(k, 1) + axis.y * 0.0115, at(k, 2) + axis.z * 0.0115)
+      }
+    }
+    pos.needsUpdate = nor.needsUpdate = true
   }
 
   private attach(parent: THREE.Object3D, shadows: boolean, fn: (b: SceneBuilder) => void) {
     const materials = surfaces()
     for (const { surface, geometry } of buildParts(fn)) {
-      const mesh = new THREE.Mesh(geometry, materials[surface])
+      const mesh = new THREE.Mesh(geometry, surface === 'suit' ? suitMaterial() : materials[surface])
       mesh.castShadow = shadows && surface !== 'glass' && surface !== 'glow'
       mesh.receiveShadow = shadows && surface !== 'glass' && surface !== 'glow'
       parent.add(mesh)
@@ -324,6 +463,8 @@ export class Technician {
       this.tool.lookAt(v2.add(v1))
     }
     this.tool.updateMatrixWorld(true)
+    this.updateHose()
+    this.shade.position.z = mix((p[12] + p[14]) / 2, 0, w)
   }
 
   dispose() {

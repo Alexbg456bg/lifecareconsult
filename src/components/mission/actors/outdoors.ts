@@ -2,6 +2,7 @@ import * as THREE from 'three'
 
 import { buildParts, seededRandom, type BuiltPart, type SceneBuilder, type Vec3 } from '../kit/builder'
 import { HEDGE } from '../journey'
+import { TICK_LEAVES } from './swarm'
 
 /** Мека „възглавница“ от листа: гладки нормали с леко накъсване, вместо ръбести стени. */
 function foliage(radius: number, seed: number) {
@@ -20,6 +21,36 @@ function foliage(radius: number, seed: number) {
   g.setAttribute('normal', n)
   g.normalizeNormals()
   return g
+}
+
+/** Извит широк лист с жилка, спрямо HEDGE: от корена до върха, върхът е почти хоризонтален. */
+function broadLeaf(b: SceneBuilder, root: Vec3, tip: Vec3, width: number, color: string) {
+  const over: Vec3 = [tip[0] + (tip[0] - root[0]) * 0.5, tip[1] - 0.06, tip[2] + (tip[2] - root[2]) * 0.5]
+  const curve = new THREE.CatmullRomCurve3([root, [root[0] + (tip[0] - root[0]) * 0.3, tip[1] * 0.68, root[2] + (tip[2] - root[2]) * 0.3], tip, over].map((p) => new THREE.Vector3(...(p as Vec3))))
+  const rows = 14
+  const pos: number[] = []
+  const index: number[] = []
+  const p = new THREE.Vector3()
+  const t = new THREE.Vector3()
+  const side = new THREE.Vector3()
+  const up = new THREE.Vector3(0, 1, 0)
+  for (let i = 0; i <= rows; i += 1) {
+    const k = i / rows
+    curve.getPoint(k, p)
+    curve.getTangent(k, t)
+    side.crossVectors(t, up).normalize()
+    const w = width * Math.sin(Math.PI * Math.min(1, 0.06 + k * 0.94)) ** 0.8 * (0.35 + 0.65 * Math.min(1, k * 1.7))
+    for (const s of [-1, 0, 1]) pos.push(p.x + side.x * s * w * 0.5, p.y + (s ? 0.012 : 0), p.z + side.z * s * w * 0.5)
+    if (i < rows) for (const c of [0, 1]) index.push(i * 3 + c, i * 3 + c + 1, i * 3 + c + 3, i * 3 + c + 1, i * 3 + c + 4, i * 3 + c + 3)
+  }
+  const g = new THREE.BufferGeometry()
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3))
+  g.setIndex([...index, ...index.slice().reverse()])
+  // Нормала „нагоре“ от двете страни: листът свети меко, без черен гръб.
+  const n = new Float32Array(pos.length)
+  for (let i = 0; i < n.length; i += 3) n.set([(i / 3) % 3 === 0 ? -0.25 : (i / 3) % 3 === 2 ? 0.25 : 0, 0.95, 0.2], i)
+  g.setAttribute('normal', new THREE.BufferAttribute(n, 3))
+  b.add(g, { at: [HEDGE[0], 0, HEDGE[2]], color, surface: 'matte', ao: 0.45 })
 }
 
 /** Улицата, хълмовете, дърветата и дворът на финала. */
@@ -41,10 +72,10 @@ function tree(b: SceneBuilder, at: Vec3, h: number, tint: string, random: () => 
 export function buildLandscape(compact: boolean): BuiltPart[] {
   return buildParts((b) => {
     const random = seededRandom(41)
-    b.plane(260, 260, { at: [0, -0.03, -40], rot: [-Math.PI / 2, 0, 0], color: '#4d4b37', surface: 'concrete', tile: 3.2, ao: 0 })
+    b.plane(260, 260, { at: [0, -0.03, -40], rot: [-Math.PI / 2, 0, 0], color: '#7c8a52', surface: 'concrete', tile: 3.2, ao: 0 })
     // Чакълената улица
-    b.plane(5.2, 27, { at: [0, -0.015, -0.6], rot: [-Math.PI / 2, 0, 0], color: '#82766a', surface: 'concrete', tile: 1.6, ao: 0 })
-    b.plane(9, 7.4, { at: [3.4, -0.018, -4.5], rot: [-Math.PI / 2, 0, 0.1], color: '#7b7064', surface: 'concrete', tile: 1.7, ao: 0 })
+    b.plane(5.2, 27, { at: [0, -0.015, -0.6], rot: [-Math.PI / 2, 0, 0], color: '#b3a48f', surface: 'concrete', tile: 1.6, ao: 0 })
+    b.plane(9, 7.4, { at: [3.4, -0.018, -4.5], rot: [-Math.PI / 2, 0, 0.1], color: '#a99a86', surface: 'concrete', tile: 1.7, ao: 0 })
     b.plane(6.5, 7.6, { at: [0, -0.012, -33.5], rot: [-Math.PI / 2, 0, 0], color: '#7f7973', surface: 'concrete', tile: 1.4, ao: 0 })
     b.plane(6, 7.6, { at: [0, -0.012, -56.5], rot: [-Math.PI / 2, 0, 0], color: '#857d74', surface: 'concrete', tile: 1.4, ao: 0 })
     // Хълмове на хоризонта
@@ -52,7 +83,7 @@ export function buildLandscape(compact: boolean): BuiltPart[] {
       for (let i = 0; i < 16; i += 1) {
         const a = ((i + ring * 0.5) / 16) * Math.PI * 2 + random() * 0.15
         const r = 92 + ring * 26
-        b.sphere(1, { at: [Math.cos(a) * r, -5, -40 + Math.sin(a) * r], rot: [0, -a + Math.PI / 2, 0], scale: [44 + random() * 18, 9 + ring * 8 + random() * 5, 15], color: ring ? '#3a4448' : '#2f3a35', segments: 30, ao: 0 })
+        b.sphere(1, { at: [Math.cos(a) * r, -5, -40 + Math.sin(a) * r], rot: [0, -a + Math.PI / 2, 0], scale: [44 + random() * 18, 9 + ring * 8 + random() * 5, 15], color: ring ? '#8fa9b4' : '#6f8f6a', segments: 30, ao: 0 })
       }
     // Дървета покрай улицата
     const spots: Vec3[] = [
@@ -61,7 +92,7 @@ export function buildLandscape(compact: boolean): BuiltPart[] {
     ]
     for (const [i, s] of spots.entries()) {
       if (compact && i % 2) continue
-      tree(b, s, 4.6 + random() * 3, i % 3 ? '#46583a' : '#5a5e35', random, compact ? 6 : 10)
+      tree(b, s, 4.6 + random() * 3, i % 3 ? '#5f8a3f' : '#86993f', random, compact ? 6 : 10)
     }
     // Дървена ограда край фермата
     for (const side of [-1, 1])
@@ -77,14 +108,22 @@ export function buildLandscape(compact: boolean): BuiltPart[] {
 export function buildYard(compact: boolean): BuiltPart[] {
   return buildParts((b) => {
     const random = seededRandom(77)
-    b.plane(24, 30, { at: [0, -0.02, -86], rot: [-Math.PI / 2, 0, 0], color: '#6d7f45', surface: 'concrete', tile: 2.6, ao: 0 })
+    b.plane(24, 30, { at: [0, -0.02, -86], rot: [-Math.PI / 2, 0, 0], color: '#7f9c48', surface: 'concrete', tile: 2.6, ao: 0 })
     // Плочи до къщата
     for (let i = 0; i < 9; i += 1)
       b.box(1.1 + random() * 0.2, 0.05, 0.72, { at: [(random() - 0.5) * 0.25, -0.02, -74.2 - i * 0.98], rot: [0, (random() - 0.5) * 0.14, 0], round: 0.02, color: i % 2 ? '#b3a798' : '#a69a8b', surface: 'concrete' })
     // Жив плет зад високата трева
     for (let i = 0; i < (compact ? 7 : 13); i += 1) {
       const g = foliage(0.66 + random() * 0.22, i * 2.3)
-      b.add(g, { at: [HEDGE[0] + 1.35 + random() * 0.3, 0.55, -76.6 - i * (compact ? 1.45 : 0.78)], color: i % 2 ? '#42602f' : '#4c6a35', ao: 0.55 })
+      b.add(g, { at: [HEDGE[0] + 1.35 + random() * 0.3, 0.55, -76.6 - i * (compact ? 1.45 : 0.78)], color: i % 2 ? '#4f7d35' : '#5d8c3c', ao: 0.55 })
+    }
+    // Широките листа, на чиито върхове чакат кърлежите
+    for (const { root, tip } of TICK_LEAVES) broadLeaf(b, root, tip, 0.2, '#8fb04a')
+    for (let i = 0; i < (compact ? 8 : 20); i += 1) {
+      const z = -2 + random() * 4.4
+      const h = 0.25 + random() * 0.35
+      const root: Vec3 = [-0.55 + random() * 0.5, 0, z]
+      broadLeaf(b, root, [root[0] - 0.25 - random() * 0.35, h, z + (random() - 0.5) * 0.4], 0.09 + random() * 0.07, i % 2 ? '#6f963d' : '#83a644')
     }
     // Бяла ограда в дъното и вляво
     const picket = (x: number, z: number, ry: number) =>
@@ -156,7 +195,7 @@ export function buildGrass(count: number, tall: number, shadows: boolean): THREE
     e.set((random() - 0.5) * 0.4, random() * Math.PI * 2, (random() - 0.5) * 0.4)
     m.compose(new THREE.Vector3(x, -0.02, z), q.setFromEuler(e), new THREE.Vector3(1, h, h))
     mesh.setMatrixAt(i, m)
-    c.set(random() > 0.35 ? '#6f8a3f' : '#93a04f').offsetHSL(0, 0, (random() - 0.5) * 0.09)
+    c.set(random() > 0.35 ? '#7ba03f' : '#a5b757').offsetHSL(0, 0, (random() - 0.5) * 0.09)
     mesh.setColorAt(i, c)
   }
   mesh.receiveShadow = shadows
