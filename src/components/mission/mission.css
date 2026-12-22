@@ -486,6 +486,30 @@
   .mission__copy {
     zoom: 1.52;
   }
+
+  .mission {
+    --hud: 7.4rem;
+  }
+
+  .mission__route a {
+    font-size: 1.22rem;
+  }
+
+  .mission__route-dot {
+    width: 1.3rem;
+    height: 1.3rem;
+  }
+
+  .mission__route::before,
+  .mission__route-line {
+    top: 1.05rem;
+  }
+
+  .mission__motion {
+    min-height: 3.7rem;
+    padding-inline: 1.6rem;
+    font-size: 1.2rem;
+  }
 }
 
 /* ---------- Таблет ---------- */

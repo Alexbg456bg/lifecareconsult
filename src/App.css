@@ -73,6 +73,38 @@
   box-shadow: 0 12px 30px rgba(17, 17, 17, 0.06);
 }
 
+/* Големи монитори: лентата расте с екрана (същите стъпки като в mission.css), иначе логото и менюто са дребни. */
+@media (min-width: 1800px) and (min-height: 860px) {
+  :root {
+    --topbar-height: calc(5.25rem * 1.14);
+  }
+
+  .topbar {
+    zoom: 1.14;
+    min-height: 5.25rem;
+  }
+}
+
+@media (min-width: 2200px) and (min-height: 1020px) {
+  :root {
+    --topbar-height: calc(5.25rem * 1.32);
+  }
+
+  .topbar {
+    zoom: 1.32;
+  }
+}
+
+@media (min-width: 2600px) and (min-height: 1180px) {
+  :root {
+    --topbar-height: calc(5.25rem * 1.52);
+  }
+
+  .topbar {
+    zoom: 1.52;
+  }
+}
+
 .brand {
   display: inline-flex;
   align-items: center;
