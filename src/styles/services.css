@@ -167,6 +167,86 @@
   font-size: 1.1rem;
 }
 
+/* ---------- Кадри от работата ---------- */
+
+.svc-work {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(1rem, 2vw, 1.75rem);
+}
+
+.svc-work figure {
+  margin: 0;
+}
+
+.svc-work img,
+.svc-work__clip {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 5;
+  border-radius: var(--radius);
+  object-fit: cover;
+}
+
+.svc-work__clip {
+  position: relative;
+  overflow: hidden;
+  background: #2a1a14;
+}
+
+.svc-work__clip video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.svc-work__clip button {
+  position: absolute;
+  left: 1rem;
+  bottom: 1rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 3rem;
+  padding: 0.6rem 1.3rem 0.6rem 0.95rem;
+  border: 0;
+  border-radius: 999px;
+  background: var(--red);
+  color: #fff;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+.svc-work__clip button::before {
+  content: '';
+  position: absolute;
+  inset: -40rem -40rem -1rem -1rem;
+}
+
+.svc-work__clip button:hover {
+  background: var(--red-deep);
+}
+
+.svc-work__clip button:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 2px;
+}
+
+.svc-work__clip button svg {
+  width: 1.5rem;
+  height: 1.5rem;
+  fill: currentColor;
+}
+
+.svc-work figcaption {
+  margin-top: 0.75rem;
+  color: var(--color-text-strong);
+  font-weight: 600;
+}
+
 /* ---------- Къде е проблемът ---------- */
 
 .svc-places {
@@ -466,6 +546,11 @@
   .svc-hero__jump a + a {
     border-top: 1px solid rgba(17, 17, 17, 0.18);
     border-left: 0;
+  }
+
+  .svc-work {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.75rem;
   }
 
   .svc-places__tabs button {

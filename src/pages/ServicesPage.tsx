@@ -20,8 +20,8 @@ const SERVICE_DETAILS = [
   },
   {
     id: 'dezinsekciya',
-    photo: '/about-hero-treatment.jpeg',
-    alt: 'Специалист с пръскачка обработва храстите покрай стената на сграда',
+    photo: '/work-outdoor.jpeg',
+    alt: 'Специалист с гръбна акумулаторна пръскачка обработва терен на открито при земеделски обект',
     against: ['Хлебарки', 'Дървеници', 'Бълхи', 'Мравки', 'Комари', 'Мухи', 'Кърлежи'],
   },
   {
@@ -167,6 +167,32 @@ function PlacePicker() {
   )
 }
 
+/** Кратък клип от реална обработка: пуска се само с натискане, без звук. */
+function WorkClip() {
+  const video = useRef<HTMLVideoElement>(null)
+  const [started, setStarted] = useState(false)
+
+  return (
+    <div className="svc-work__clip">
+      <video ref={video} src="/work-fogging.mp4" poster="/work-fogging.jpeg" preload="none" muted playsInline controls={started} aria-label="Обработка на апартамент с апарат за фина мъгла" />
+      {!started && (
+        <button
+          type="button"
+          onClick={() => {
+            setStarted(true)
+            void video.current?.play()
+          }}
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M8 5v14l11-7z" />
+          </svg>
+          Пусни видеото
+        </button>
+      )}
+    </div>
+  )
+}
+
 export function ServicesPage() {
   const phoneHref = `tel:${contactDetails.phone.replace(/\s+/g, '')}`
 
@@ -232,6 +258,27 @@ export function ServicesPage() {
           )
         })}
       </div>
+
+      <section className="svc-section reveal" aria-labelledby="svc-work-title">
+        <div className="svc-section__heading">
+          <h2 id="svc-work-title">Така работим на място</h2>
+          <p>Кадри от наши обработки в апартаменти.</p>
+        </div>
+        <div className="svc-work">
+          <figure>
+            <WorkClip />
+            <figcaption>Обработка на стая с фина мъгла</figcaption>
+          </figure>
+          <figure>
+            <img src="/work-apartment.jpeg" srcSet={localSrcSet('/work-apartment.jpeg')} sizes="(max-width: 640px) 100vw, 32vw" width="1242" height="1552" alt="Двама от екипа с бели гащеризони и маски с филтри, единият държи апарата за мъгла" loading="lazy" decoding="async" />
+            <figcaption>Екипът преди обработка</figcaption>
+          </figure>
+          <figure>
+            <img src="/work-mask.jpeg" width="720" height="900" alt="Специалист с качулка и целолицева маска с филтър в стая с мъгла" loading="lazy" decoding="async" />
+            <figcaption>Целолицева маска с филтър</figcaption>
+          </figure>
+        </div>
+      </section>
 
       <section className="svc-section reveal" aria-labelledby="svc-places-title">
         <div className="svc-section__heading">
