@@ -656,6 +656,74 @@
   }
 }
 
+/* Нисък лаптоп (1366×768): плочата се събира изцяло между горната лента и маршрута. */
+@media (min-width: 761px) and (min-height: 561px) and (max-height: 840px) and (min-aspect-ratio: 9/10) {
+  .mission__view {
+    padding-block: calc(var(--topbar-height) + 0.6rem) calc(var(--hud) + 0.6rem);
+  }
+
+  .mission__copy {
+    padding-block: 1.25rem 1.35rem;
+  }
+
+  .mission__copy h1,
+  .mission__copy h2 {
+    font-size: clamp(2.1rem, 3.5vw, 3rem);
+  }
+
+  .mission__chapter--final h2 {
+    font-size: clamp(1.9rem, 2.9vw, 2.5rem);
+  }
+
+  .mission__text {
+    font-size: 0.98rem;
+    line-height: 1.55;
+  }
+
+  .mission__steps {
+    margin-top: 0.8rem;
+  }
+
+  .mission__steps li {
+    padding-block: 0.28rem;
+    font-size: 0.94rem;
+  }
+
+  .mission__steps li::before {
+    top: 0.78rem;
+  }
+
+  .mission__steps li:not(:last-child)::after {
+    top: 1.44rem;
+    bottom: -0.74rem;
+  }
+
+  .mission__final-kicker {
+    margin-bottom: 0.6rem;
+    font-size: 0.7rem;
+    letter-spacing: 0.06em;
+  }
+
+  .mission__final-lead {
+    margin: 0.7rem 0 0.4rem;
+    font-size: 1.02rem;
+  }
+
+  .mission__final-text {
+    font-size: 0.92rem;
+    line-height: 1.5;
+  }
+
+  .mission__services {
+    margin: 0.7rem 0 0.9rem;
+    font-size: 0.92rem;
+  }
+
+  .mission__services div {
+    padding: 0.36rem 0;
+  }
+}
+
 /* Нисък телефон: плочата с текста се скролира със страницата и открива сцената, вместо да я закрива. */
 @media (max-height: 740px) and (max-width: 760px) and (max-aspect-ratio: 9/10) {
   .mission__chapter:not(.mission__chapter--intro) .mission__view {
