@@ -405,10 +405,10 @@ export function BlockSet({ compact = false }: { compact?: boolean }) {
       b.cylinder(0.085, 0.085, 0.028, { at: [sx + 0.39, 1.05, sz + 0.05], rot: [0, 0, Math.PI / 2], segments: 12, color: PALETTE.red, surface: 'metal', ao: 0 })
       // Влага (тъмно влажно петно около пода и основата) + фини пукнатини по мазилката
       b.sphere(0.62, {
-        at: [sx - 0.22, 0.008, sz + 0.08],
-        scale: [1.0, 0.03, 1.35],
-        segments: 12,
-        color: '#6b655e',
+        at: [sx - 0.22, 0.004, sz + 0.08],
+        scale: [0.9, 0.008, 1.2],
+        segments: 32,
+        color: '#7d766d',
         surface: 'gloss',
         ao: 0,
       })

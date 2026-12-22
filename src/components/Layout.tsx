@@ -62,6 +62,7 @@ export function Layout() {
   const isContactPage = location.pathname === '/kontakti'
   const toggleRef = useRef<HTMLButtonElement>(null)
   const menuRef = useRef<HTMLDivElement>(null)
+  const progressRef = useRef<HTMLDivElement>(null)
   const closeMenu = () => setMenuPath(null)
 
   useReveal(location.pathname)
@@ -78,7 +79,8 @@ export function Layout() {
         }),
       )
       const max = document.documentElement.scrollHeight - window.innerHeight
-      document.documentElement.style.setProperty('--scroll-progress', String(max > 0 ? window.scrollY / max : 0))
+      // Върху самата лента, не върху <html>: иначе всеки кадър от скрола преизчислява цялата страница.
+      progressRef.current?.style.setProperty('--scroll-progress', String(max > 0 ? window.scrollY / max : 0))
     }
 
     onScroll()
@@ -133,7 +135,7 @@ export function Layout() {
       <a className="skip-link" href="#main-content">
         Към съдържанието
       </a>
-      <div className="scroll-progress" aria-hidden="true" />
+      <div ref={progressRef} className="scroll-progress" aria-hidden="true" />
 
       <header
         className={`topbar${isScrolled ? ' topbar--scrolled' : ''}${overDark ? ' topbar--over-dark' : ''}${menuOpen ? ' topbar--menu' : ''}`}

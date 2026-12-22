@@ -781,11 +781,6 @@
   );
 }
 
-/* На страниците с лъч старото „изрязване“ на снимките не е нужно. */
-.js-reveal .story-page .pest-showcase .pest-showcase__image {
-  clip-path: none;
-}
-
 /* Щитът като знак в тъмните финални секции на подстраниците. */
 .story-cta-shield {
   position: absolute;

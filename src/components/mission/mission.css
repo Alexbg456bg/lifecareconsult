@@ -70,20 +70,20 @@
 }
 
 .mission__scrim {
-  opacity: var(--text, 1);
+  will-change: opacity;
 }
 
 /* Затъмнение под текста: вляво на широк екран, долу на телефон. */
 .mission__scrim,
 .mission--static .mission__still::after {
-  background: linear-gradient(90deg, rgba(12, 10, 9, 0.9) 0, rgba(12, 10, 9, 0.8) 26%, rgba(12, 10, 9, 0.42) 44%, rgba(12, 10, 9, 0) 62%);
+  background: linear-gradient(90deg, rgba(12, 10, 9, 0.9) 0, rgba(12, 10, 9, 0.82) 28%, rgba(12, 10, 9, 0.56) 43%, rgba(12, 10, 9, 0) 64%);
 }
 
 .mission--static .mission__still::after {
   background:
     linear-gradient(180deg, rgba(12, 10, 9, 0.72) 0, rgba(12, 10, 9, 0) 9rem),
     linear-gradient(0deg, rgba(12, 10, 9, 0.82) 0, rgba(12, 10, 9, 0) 11rem),
-    linear-gradient(90deg, rgba(12, 10, 9, 0.9) 0, rgba(12, 10, 9, 0.8) 26%, rgba(12, 10, 9, 0.42) 44%, rgba(12, 10, 9, 0) 62%);
+    linear-gradient(90deg, rgba(12, 10, 9, 0.9) 0, rgba(12, 10, 9, 0.82) 28%, rgba(12, 10, 9, 0.56) 43%, rgba(12, 10, 9, 0) 64%);
 }
 
 .mission__cut {
@@ -126,9 +126,7 @@
 }
 
 .mission--live .mission__copy {
-  opacity: var(--vis, 1);
-  transform: translate3d(0, calc((1 - var(--vis, 1)) * 1.5rem), 0);
-  /* Постоянен слой: без него първата промяна пренарежда целия текст (~200 ms засичане). */
+  /* opacity и transform се задават от скрола (MissionJourney.tsx). */
   will-change: transform, opacity;
 }
 
@@ -329,7 +327,7 @@
 }
 
 .mission__route::before,
-.mission__route::after {
+.mission__route-line {
   content: '';
   position: absolute;
   left: calc(100% / 16);
@@ -339,9 +337,10 @@
   background: rgba(255, 255, 255, 0.28);
 }
 
-.mission__route::after {
+.mission__route-line {
   background: var(--red-bright);
-  transform: scaleX(var(--route, 0));
+  transform: scaleX(0);
+  will-change: transform;
   transform-origin: left;
 }
 
@@ -448,6 +447,13 @@
   inset: 0;
 }
 
+@media (max-width: 760px) {
+  .mission__still img,
+  .mission__poster img {
+    object-position: 50% 0;
+  }
+}
+
 /* ---------- Таблет ---------- */
 
 @media (max-width: 1080px) {
@@ -499,6 +505,8 @@
 
   .mission__copy {
     position: relative;
+    /* Собствен слой: затъмнението (z-index: -1) остава над статичния кадър. */
+    z-index: 0;
   }
 
   .mission__copy::before {
@@ -633,6 +641,15 @@
     gap: 0.7rem;
   }
 
+  /* Текстът на финала минава под маршрута — той има собствен тъмен фон. */
+  .mission__hud::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    inset: -1.25rem 0 calc(-1 * var(--bar, 0px));
+    background: linear-gradient(180deg, rgba(12, 10, 9, 0) 0, rgba(12, 10, 9, 0.96) 1.5rem);
+  }
+
   .mission__route-name {
     position: absolute;
     width: 1px;
@@ -648,7 +665,7 @@
   }
 
   .mission__route::before,
-  .mission__route::after {
+  .mission__route-line {
     top: calc(50% - 1px);
   }
 }
@@ -724,7 +741,7 @@
   }
 
   .mission__route::before,
-  .mission__route::after {
+  .mission__route-line {
     top: calc(50% - 1px);
   }
 

@@ -425,9 +425,9 @@ export function HomeSet({ compact = false }: { compact?: boolean }) {
           surface: 'fabric',
           ao: 0,
         })
-        // Отметната завивка (покрива долните 60% към −X)
-        b.box(1.36, 0.14, 1.88, {
-          at: [-0.38, 0.49, 0],
+        // Отметната завивка (прибрана към таблата — долният край на матрака и шевът са открити за огледа)
+        b.box(0.72, 0.14, 1.88, {
+          at: [0, 0.49, 0],
           color: '#b49f8d',
           surface: 'fabric',
           round: compact ? 0 : 0.055,
@@ -435,7 +435,7 @@ export function HomeSet({ compact = false }: { compact?: boolean }) {
         })
         // Отметнат горен кант от светъл лен
         b.box(0.32, 0.155, 1.89, {
-          at: [0.19, 0.5, 0],
+          at: [0.32, 0.5, 0],
           rot: [0, 0, -0.06],
           color: PALETTE.linen,
           surface: 'fabric',
@@ -443,8 +443,8 @@ export function HomeSet({ compact = false }: { compact?: boolean }) {
           ao: 0.08,
         })
         // Червено-керемидено одеяло през края на леглото (малък цветен акцент)
-        b.box(0.55, 0.155, 1.9, {
-          at: [-0.82, 0.495, 0],
+        b.box(0.3, 0.175, 1.9, {
+          at: [-0.38, 0.495, 0],
           color: PALETTE.cushionRust,
           surface: 'fabric',
           round: compact ? 0 : 0.04,

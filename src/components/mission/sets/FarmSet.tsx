@@ -431,7 +431,8 @@ export function FarmSet({ compact = false }: { compact?: boolean }) {
       }
 
       // --- 6. РАЗДЕЛИТЕЛНА ПРЕГРАДА НА z = 0 (оставя широк централен проход |x| < 2.3) ---
-      for (const side of [-1, 1]) {
+      // Само отляво: отдясно парапетът закриваше поставянето на дератизационната кутия от камерата.
+      for (const side of [-1]) {
         const px0 = side * 2.45
         const px1 = side * (hw - 0.35)
         const midX = (px0 + px1) / 2
