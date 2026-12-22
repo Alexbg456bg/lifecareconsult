@@ -155,14 +155,14 @@ export function MissionSetsLab() {
   const depth = activeSet === 'farm' ? FARM.depth : activeSet === 'block' ? BLOCK.depth : activeSet === 'home' ? HOME.depth : 6
   const lampList = activeSet === 'van' ? [] : LAMPS[activeSet]
 
-  const triBudget = compact ? 45000 : 90000
+  const triBudget = compact ? 20000 : 60000
   const triOk = stats ? stats.triangles <= triBudget : true
-  const callsOk = stats ? stats.calls <= 9 : true
+  const callsOk = stats ? stats.calls <= 10 : true
 
   return (
     <section className="section">
       <div className="section-heading">
-        <p className="eyebrow">Dev Lab — Задание 6</p>
+        <p className="eyebrow">Dev Lab — Задание 7</p>
         <h1>3D среди и служебен бус</h1>
       </div>
 
@@ -212,7 +212,7 @@ export function MissionSetsLab() {
           {stats && (
             <div style={{ marginLeft: 'auto', display: 'flex', flexWrap: 'wrap', gap: '0.85rem', fontWeight: 500 }}>
               <span style={{ color: callsOk ? 'inherit' : '#c80f0f' }}>
-                среда calls: <strong>{stats.calls}</strong> / 9
+                среда calls: <strong>{stats.calls}</strong> / 10
               </span>
               <span style={{ color: triOk ? 'inherit' : '#c80f0f' }}>
                 среда tris: <strong>{stats.triangles.toLocaleString('bg-BG')}</strong> / {triBudget.toLocaleString('bg-BG')}
