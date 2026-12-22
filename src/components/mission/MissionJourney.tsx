@@ -63,6 +63,7 @@ export function MissionJourney({ intro, finale }: { intro: ReactNode; finale: Re
   const rootRef = useRef<HTMLDivElement>(null)
   const storyRef = useRef(0)
   const anchorsRef = useRef<number[]>([])
+  const freeRef = useRef<number[]>([])
 
   const possible = webgl && !failed
   const motion = possible && (choice ? choice === 'on' : !reducedMotion)
@@ -92,11 +93,16 @@ export function MissionJourney({ intro, finale }: { intro: ReactNode; finale: Re
         t = i + (y - anchors[i]) / Math.max(1, anchors[i + 1] - anchors[i])
       }
       storyRef.current = t
+      let text = 0
       sections.forEach((section, i) => {
         const d = Math.abs(t - i)
         const edge = (i === 0 && t < 0) || (i === sections.length - 1 && t > i)
-        section.style.setProperty('--vis', edge ? '1' : Math.min(1, Math.max(0, (0.44 - d) / 0.14)).toFixed(3))
+        const vis = edge ? 1 : Math.min(1, Math.max(0, (0.44 - d) / 0.14))
+        text = Math.max(text, vis)
+        section.style.setProperty('--vis', vis.toFixed(3))
       })
+      // Между сцените затъмнението под текста се вдига и кадърът остава чист.
+      root.style.setProperty('--text', text.toFixed(3))
       root.style.setProperty('--route', (t / (anchors.length - 1)).toFixed(4))
       setCurrent(Math.round(t))
     }
@@ -106,7 +112,20 @@ export function MissionJourney({ intro, finale }: { intro: ReactNode; finale: Re
       anchorsRef.current = sections.map((section, i) => {
         const top = section.getBoundingClientRect().top + window.scrollY
         const range = Math.max(0, section.offsetHeight - vh)
-        return i === 0 ? top : i === sections.length - 1 ? top + range : top + range / 2
+        if (i === 0) return top
+        if (i < sections.length - 1) return top + range / 2
+        // На телефон финалът не е залепен: чете се нататък с обикновен скрол.
+        const view = section.querySelector('.mission__view')
+        return view && getComputedStyle(view).position === 'sticky' ? top + range : top
+      })
+      const bar = document.querySelector('.topbar')?.getBoundingClientRect().height ?? 72
+      freeRef.current = sections.map((section, i) => {
+        const view = section.querySelector<HTMLElement>('.mission__view')
+        const copy = section.querySelector<HTMLElement>('.mission__copy')
+        if (!view || !copy) return 0.5
+        const style = getComputedStyle(view)
+        const textTop = i === sections.length - 1 ? parseFloat(style.paddingTop) : vh - parseFloat(style.paddingBottom) - copy.offsetHeight
+        return Math.min(0.5, Math.max(0.2, (bar + textTop) / 2 / vh))
       })
       update()
     }
@@ -199,11 +218,12 @@ export function MissionJourney({ intro, finale }: { intro: ReactNode; finale: Re
             <div className={`mission__canvas${ready ? ' is-ready' : ''}`}>
               <MissionBoundary onFail={onFail}>
                 <Suspense fallback={null}>
-                  <MissionScene storyRef={storyRef} compact={compact} active={active} onReady={onReady} onCut={setDark} onLost={onFail} />
+                  <MissionScene storyRef={storyRef} freeRef={freeRef} compact={compact} active={active} onReady={onReady} onCut={setDark} onLost={onFail} />
                 </Suspense>
               </MissionBoundary>
             </div>
           )}
+          <span className="mission__shade" />
           <span className="mission__scrim" />
           <span className={`mission__cut${dark ? ' is-dark' : ''}`} />
         </div>

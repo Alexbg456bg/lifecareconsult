@@ -316,7 +316,7 @@ export class MissionWorld {
     }
   }
 
-  update(t: number, time: number, camera: THREE.PerspectiveCamera, scene: THREE.Scene, width: number, height: number, sets: Partial<Record<'farm' | 'block' | 'home', THREE.Object3D | null>>) {
+  update(t: number, time: number, camera: THREE.PerspectiveCamera, scene: THREE.Scene, width: number, height: number, free: number, sets: Partial<Record<'farm' | 'block' | 'home', THREE.Object3D | null>>) {
     const s = dwell(t)
 
     // ---------- Камера ----------
@@ -327,15 +327,16 @@ export class MissionWorld {
     this.look.set(this.cam[3], this.cam[4], this.cam[5])
     camera.lookAt(this.look)
     const wide = (2 * Math.atan(Math.tan((23 * Math.PI) / 180) / aspect) * 180) / Math.PI
-    const fov = portrait ? Math.min(66, wide) : aspect < 1.4 ? 48 : 42
+    const fov = portrait ? Math.min(74, wide) : aspect < 1.4 ? 48 : 42
     camera.near = 0.08
     camera.far = 190
     camera.aspect = aspect
     camera.fov = fov
     // Мястото на текста: вляво на широк екран, долу на телефон — действието се измества встрани от него.
     const travel = 1 - smooth(0.22, 0.42, Math.abs(t - Math.round(t)))
-    const shift = travel * (portrait ? 0 : aspect < 1.4 ? 0.16 : 0.19)
-    const lift = portrait ? 0.2 * travel : 0
+    const shift = travel * (portrait ? 0 : aspect < 1.4 ? 0.18 : 0.205)
+    // free: центърът на свободното от текст място (0 = горе, 1 = долу)
+    const lift = portrait ? (0.47 - free) * travel : 0
     camera.setViewOffset(width, height, -shift * width, lift * height, width, height)
     camera.updateMatrixWorld()
 
@@ -432,7 +433,7 @@ export class MissionWorld {
 
     this.updateSpray(time, jet ? windowed(-0.12, -0.02, 0.14, 0.22, action) : 0)
     this.updateStations(t)
-    this.updateLens(t, time, camera, portrait, active, working)
+    this.updateLens(t, time, camera, portrait, active, working, width, height)
 
     this.sky.position.copy(camera.position)
     this.sky.scale.setScalar(150)
@@ -452,7 +453,7 @@ export class MissionWorld {
       const seed = (i * 0.618034) % 1
       const k = (time * 2.1 + seed) % 1
       const r = k * 0.11
-      const a = i * 2.4
+      const a = i * 1.7
       pos.setXYZ(i, from.x + dir.x * k + side.x * Math.cos(a) * r, from.y + dir.y * k + Math.sin(a) * r - k * k * 0.02, from.z + dir.z * k + side.z * Math.cos(a) * r)
     }
     pos.needsUpdate = true
@@ -472,7 +473,7 @@ export class MissionWorld {
     })
   }
 
-  private updateLens(t: number, time: number, camera: THREE.PerspectiveCamera, portrait: boolean, active: number, working: number) {
+  private updateLens(t: number, time: number, camera: THREE.PerspectiveCamera, portrait: boolean, active: number, working: number, width: number, height: number) {
     const k = active >= 0 ? working : 0
     this.lensRoot.visible = k > 0.01
     this.ring.visible = k > 0.01
@@ -480,13 +481,16 @@ export class MissionWorld {
     const sc = SCENES[active]
 
     // Лупата стои на постоянно място в кадъра: горе вдясно.
-    this.a.set(portrait ? 0.56 : 0.76, portrait ? 0.62 : 0.5, 0.5).unproject(camera).sub(camera.position).normalize()
+    const px = portrait ? Math.min(92, width * 0.145) : height * 0.1
+    const x = portrait ? 1 - (2 * (px + 20)) / width : 0.76
+    const y = portrait ? 1 - (2 * (px + 94)) / height : 0.5
+    this.a.set(x, y, 0.5).unproject(camera).sub(camera.position).normalize()
     const depth = 1.1
     const along = depth / this.a.dot(camera.getWorldDirection(this.b))
     this.lensRoot.position.copy(camera.position).addScaledVector(this.a, along)
     this.lensRoot.quaternion.copy(camera.quaternion)
     const half = Math.tan((camera.fov * Math.PI) / 360) * depth
-    const radius = half * (portrait ? 0.17 : 0.2)
+    const radius = half * ((2 * px) / height)
     const grow = smooth(0, 1, k)
     this.lensRoot.scale.setScalar(radius * (0.6 + 0.4 * grow))
     this.lensRoot.children.forEach((node, i) => {

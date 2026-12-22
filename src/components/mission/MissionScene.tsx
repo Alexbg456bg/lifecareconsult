@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, type RefObject } from 'react'
+import { memo, useEffect, useMemo, useRef, type RefObject } from 'react'
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import * as THREE from 'three'
 
@@ -13,6 +13,8 @@ import { VAN_ARRIVAL, VAN_FINAL } from './journey'
 export type MissionSceneProps = {
   /** Време на историята в „сцени“ (0..7), движи се от скрола */
   storyRef: RefObject<number>
+  /** Портретен екран: за всяка сцена — центърът на мястото над текста (0..1 от височината) */
+  freeRef: RefObject<number[]>
   compact: boolean
   /** false, когато 3D секцията е извън екрана */
   active: boolean
@@ -25,7 +27,7 @@ export type MissionSceneProps = {
 
 const VAN_LOGO = { x: 1.03, y: 1.25, z: 0.7, size: 0.92 }
 
-function World({ storyRef, compact, onReady, onCut }: MissionSceneProps) {
+function World({ storyRef, freeRef, compact, onReady, onCut }: MissionSceneProps) {
   const world = useMemo(() => new MissionWorld(compact), [compact])
   const { gl, scene } = useThree()
   const farm = useRef<THREE.Group>(null)
@@ -37,6 +39,8 @@ function World({ storyRef, compact, onReady, onCut }: MissionSceneProps) {
   useEffect(() => world.light(gl, scene), [gl, scene, world])
 
   useFrame(({ camera, clock, size }, delta) => {
+    // Отраженията променят шейдърите — подготовката започва чак когато ги има.
+    if (!scene.environment) return
     const st = state.current
     const goal = storyRef.current ?? 0
     if (st.shown < 0) st.shown = goal
@@ -64,7 +68,7 @@ function World({ storyRef, compact, onReady, onCut }: MissionSceneProps) {
       van.current.rotation.y = place.ry
       van.current.visible = st.shown < 1 || st.shown > 5
     }
-    world.update(st.shown, clock.elapsedTime, camera as THREE.PerspectiveCamera, scene, size.width, size.height, {
+    world.update(st.shown, clock.elapsedTime, camera as THREE.PerspectiveCamera, scene, size.width, size.height, freeRef.current?.[Math.round(st.shown)] ?? 0.5, {
       farm: farm.current,
       block: block.current,
       home: home.current,
@@ -72,9 +76,9 @@ function World({ storyRef, compact, onReady, onCut }: MissionSceneProps) {
 
     st.frames += 1
     // Първият кадър рисува всичко, за да няма насичане, когато средата се появи по-късно.
-    if (st.frames === 1) world.warm(scene)
-    if (st.frames === 2) world.warmed()
-    if (st.frames === 3 && !st.ready) {
+    if (st.frames <= 2) world.warm(scene)
+    if (st.frames === 3) world.warmed()
+    if (st.frames === 4 && !st.ready) {
       st.ready = true
       onReady()
     }
@@ -105,20 +109,28 @@ function World({ storyRef, compact, onReady, onCut }: MissionSceneProps) {
   )
 }
 
-export default function MissionScene(props: MissionSceneProps) {
+const CAMERA_START = { fov: 42, near: 0.08, far: 190, position: [0, 1.5, 6] as [number, number, number] }
+const RESIZE = { scroll: false, debounce: { scroll: 0, resize: 0 } }
+const GL = { antialias: true, alpha: false, powerPreference: 'high-performance' as const, toneMapping: THREE.ACESFilmicToneMapping, toneMappingExposure: 1.15 }
+
+/** memo: смяната на активната спирка в страницата не бива да пререндира платното. */
+export default memo(function MissionScene(props: MissionSceneProps) {
   return (
     <Canvas
       className="mission__gl"
       dpr={[1, props.compact ? 1.4 : 1.6]}
       shadows={props.compact ? false : 'percentage'}
       frameloop={props.active ? 'always' : 'never'}
-      camera={{ fov: 42, near: 0.08, far: 190, position: [0, 1.5, 6] }}
-      resize={{ scroll: false, debounce: { scroll: 0, resize: 0 } }}
-      gl={{ antialias: true, alpha: false, powerPreference: 'high-performance', toneMapping: THREE.ACESFilmicToneMapping, toneMappingExposure: 1.15 }}
-      onCreated={({ gl }) => gl.domElement.addEventListener('webglcontextlost', props.onLost)}
+      camera={CAMERA_START}
+      resize={RESIZE}
+      gl={GL}
+      onCreated={({ gl }) => {
+        if (import.meta.env.DEV) (window as unknown as { __gl: THREE.WebGLRenderer }).__gl = gl
+        gl.domElement.addEventListener('webglcontextlost', props.onLost)
+      }}
       aria-hidden="true"
     >
       <World {...props} />
     </Canvas>
   )
-}
+})

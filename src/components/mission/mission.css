@@ -31,6 +31,7 @@
 
 .mission__poster,
 .mission__canvas,
+.mission__shade,
 .mission__scrim,
 .mission__cut {
   position: absolute;
@@ -61,8 +62,23 @@
   opacity: 1;
 }
 
-/* Затъмнение под текста: вляво на широк екран, долу на телефон. Горе — за менюто. */
+/* Постоянно леко затъмнение горе (менюто) и долу (маршрутът). */
+.mission__shade {
+  background:
+    linear-gradient(180deg, rgba(12, 10, 9, 0.72) 0, rgba(12, 10, 9, 0) 9rem),
+    linear-gradient(0deg, rgba(12, 10, 9, 0.82) 0, rgba(12, 10, 9, 0) 11rem);
+}
+
+.mission__scrim {
+  opacity: var(--text, 1);
+}
+
+/* Затъмнение под текста: вляво на широк екран, долу на телефон. */
 .mission__scrim,
+.mission--static .mission__still::after {
+  background: linear-gradient(90deg, rgba(12, 10, 9, 0.9) 0, rgba(12, 10, 9, 0.8) 26%, rgba(12, 10, 9, 0.42) 44%, rgba(12, 10, 9, 0) 62%);
+}
+
 .mission--static .mission__still::after {
   background:
     linear-gradient(180deg, rgba(12, 10, 9, 0.72) 0, rgba(12, 10, 9, 0) 9rem),
@@ -111,7 +127,9 @@
 
 .mission--live .mission__copy {
   opacity: var(--vis, 1);
-  translate: 0 calc((1 - var(--vis, 1)) * 1.5rem);
+  transform: translate3d(0, calc((1 - var(--vis, 1)) * 1.5rem), 0);
+  /* Постоянен слой: без него първата промяна пренарежда целия текст (~200 ms засичане). */
+  will-change: transform, opacity;
 }
 
 .mission__copy {
@@ -470,11 +488,25 @@
     --side: var(--gutter);
   }
 
-  .mission__scrim,
+  /* Затъмнението е закачено за самия текст, затова го покрива изцяло при всякаква дължина. */
+  .mission__scrim {
+    display: none;
+  }
+
   .mission--static .mission__still::after {
-    background:
-      linear-gradient(180deg, rgba(12, 10, 9, 0.7) 0, rgba(12, 10, 9, 0) 7rem),
-      linear-gradient(0deg, rgba(12, 10, 9, 0.96) 0, rgba(12, 10, 9, 0.92) 42%, rgba(12, 10, 9, 0.55) 56%, rgba(12, 10, 9, 0) 70%);
+    background: linear-gradient(180deg, rgba(12, 10, 9, 0.7) 0, rgba(12, 10, 9, 0) 7rem);
+  }
+
+  .mission__copy {
+    position: relative;
+  }
+
+  .mission__copy::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    inset: -4.5rem -100vw -12rem;
+    background: linear-gradient(180deg, rgba(12, 10, 9, 0) 0, rgba(12, 10, 9, 0.74) 4rem, rgba(12, 10, 9, 0.93) 9rem);
   }
 
   .mission__view {
@@ -485,6 +517,18 @@
   .mission__copy,
   .mission__chapter--final .mission__copy {
     max-width: 40rem;
+  }
+
+  .mission__chapter--final,
+  .mission--static .mission__chapter--final {
+    min-height: 0;
+  }
+
+  .mission__chapter--final .mission__view {
+    position: relative;
+    align-items: start;
+    padding-top: 44vh;
+    padding-top: 44svh;
   }
 
   .mission__copy h1 {
@@ -613,5 +657,79 @@
 @media (max-width: 640px) {
   .mission {
     --bar: 5.1rem;
+  }
+}
+
+/* Легнал телефон: малко височина — по-дребен текст, без списъка със стъпки. */
+@media (max-height: 560px) and (min-aspect-ratio: 9/10) {
+  .mission {
+    --hud: 2.9rem;
+  }
+
+  .mission__view {
+    padding-top: calc(var(--topbar-height) + 0.25rem);
+    padding-bottom: calc(var(--hud) + 0.25rem);
+  }
+
+  .mission__copy,
+  .mission__chapter--final .mission__copy {
+    max-width: 47cqw;
+  }
+
+  .mission__copy h1,
+  .mission__copy h2,
+  .mission__chapter--final h2 {
+    font-size: 1.7rem;
+  }
+
+  .mission__copy .lead {
+    margin: 0.6rem 0 0.9rem;
+    font-size: 0.95rem;
+  }
+
+  .mission__place {
+    margin-bottom: 0.3rem;
+    font-size: 0.8rem;
+  }
+
+  .mission__place span {
+    width: 1.6rem;
+    height: 1.6rem;
+    font-size: 0.7rem;
+  }
+
+  .mission__label {
+    margin: 0.3rem 0;
+    font-size: 0.66rem;
+  }
+
+  .mission__text,
+  .mission__final-text,
+  .mission__final-lead {
+    margin-block: 0.3rem;
+    font-size: 0.84rem;
+    line-height: 1.42;
+  }
+
+  .mission__steps,
+  .mission__services,
+  .mission__final-kicker,
+  .mission__route-name {
+    display: none;
+  }
+
+  .mission__route a {
+    min-height: 2.6rem;
+    align-content: center;
+  }
+
+  .mission__route::before,
+  .mission__route::after {
+    top: calc(50% - 1px);
+  }
+
+  .mission .button {
+    min-height: 2.6rem;
+    padding: 0.4rem 1.1rem;
   }
 }

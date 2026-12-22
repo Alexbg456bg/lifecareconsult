@@ -5,7 +5,7 @@ import { HEDGE } from '../journey'
 
 /** Мека „възглавница“ от листа: гладки нормали с леко накъсване, вместо ръбести стени. */
 function foliage(radius: number, seed: number) {
-  const g = new THREE.IcosahedronGeometry(1, 4)
+  const g = new THREE.IcosahedronGeometry(1, 3)
   const p = g.getAttribute('position')
   const n = new THREE.BufferAttribute(new Float32Array(p.count * 3), 3)
   const v = new THREE.Vector3()
@@ -48,11 +48,12 @@ export function buildLandscape(compact: boolean): BuiltPart[] {
     b.plane(6.5, 7.6, { at: [0, -0.012, -33.5], rot: [-Math.PI / 2, 0, 0], color: '#7f7973', surface: 'concrete', tile: 1.4, ao: 0 })
     b.plane(6, 7.6, { at: [0, -0.012, -56.5], rot: [-Math.PI / 2, 0, 0], color: '#857d74', surface: 'concrete', tile: 1.4, ao: 0 })
     // Хълмове на хоризонта
-    for (let i = 0; i < 22; i += 1) {
-      const a = (i / 22) * Math.PI * 2
-      const r = 88 + random() * 16
-      b.sphere(1, { at: [Math.cos(a) * r, -4, -40 + Math.sin(a) * r], scale: [22 + random() * 12, 9 + random() * 9, 16], color: i % 2 ? '#2f3a37' : '#364038', segments: 14, ao: 0 })
-    }
+    for (let ring = 0; ring < 2; ring += 1)
+      for (let i = 0; i < 16; i += 1) {
+        const a = ((i + ring * 0.5) / 16) * Math.PI * 2 + random() * 0.15
+        const r = 92 + ring * 26
+        b.sphere(1, { at: [Math.cos(a) * r, -5, -40 + Math.sin(a) * r], rot: [0, -a + Math.PI / 2, 0], scale: [44 + random() * 18, 9 + ring * 8 + random() * 5, 15], color: ring ? '#3a4448' : '#2f3a35', segments: 30, ao: 0 })
+      }
     // Дървета покрай улицата
     const spots: Vec3[] = [
       [-9, 0, -2], [-12, 0, -9], [11.5, 0, -10], [13, 0, 1], [-10.5, 0, -17], [10.5, 0, -19.5], [-8.6, 0, -33.5], [8.8, 0, -34], [-9.5, 0, -44], [10, 0, -50],
@@ -140,7 +141,7 @@ export function buildGrass(count: number, tall: number, shadows: boolean): THREE
     let h: number
     if (isTall) {
       x = HEDGE[0] + (random() - 0.45) * 1.5
-      z = HEDGE[2] + (random() - 0.5) * 6
+      z = HEDGE[2] + 0.2 + (random() - 0.5) * 4.8
       h = 0.4 + random() * 0.55
     } else if (i % 3 === 0) {
       x = (random() > 0.5 ? 1 : -1) * (2.7 + random() ** 1.6 * 5)

@@ -91,6 +91,17 @@ function jumping(origin: Vec3, spread: number): Place {
   }
 }
 
+/** Гризачи около купчина зърно: стоят по края ѝ, гледат навътре и гризат. */
+function nibbling(center: Vec3, radius: number): Place {
+  return (i, time, out) => {
+    const a = 2.5 + i * 0.78 + Math.sin(time * 0.35 + i * 2) * 0.09
+    const r = radius + (i % 2) * 0.16
+    out.pos.set(center[0] + Math.cos(a) * r, center[1], center[2] + Math.sin(a) * r)
+    out.forward.set(center[0] - out.pos.x, 0.06 + Math.sin(time * 9 + i * 3) * 0.05, center[2] - out.pos.z).normalize()
+    out.up.set(0, 1, 0)
+  }
+}
+
 export type SwarmSpec = {
   kind: PestKind
   count: number
@@ -104,7 +115,7 @@ export function swarmSpecs(farm: number, block: number, home: number, hedge: Vec
   const n = (full: number) => (compact ? Math.ceil(full * 0.6) : full)
   const ants = n(34)
   return {
-    mouse: { kind: 'mouse', count: 4, size: 0.24, place: onPlane([3.05, 0.02, farm + 0.75], [0, 0, 1], [1, 0, 0], 0.55, 0.45, 0.5), refuge: [6.4, 0.02, farm + 1.8] },
+    mouse: { kind: 'mouse', count: 4, size: 0.24, place: nibbling([3.3, 0.01, farm + 0.6], 0.78), refuge: [6.4, 0.02, farm + 1.8] },
     roach: { kind: 'roach', count: n(11), size: 0.115, place: onPlane([2.93, 0.85, block + 4], [0, 1, 0], [0, 0, 1], 0.62, 0.62, 0.75), refuge: [3.2, 0.05, block + 3.8] },
     ant: {
       kind: 'ant',
@@ -118,7 +129,7 @@ export function swarmSpecs(farm: number, block: number, home: number, hedge: Vec
       ),
       refuge: [3.5, 0.01, block - 5.1],
     },
-    bedbug: { kind: 'bedbug', count: n(9), size: 0.062, place: onPlane([2.86, 0.565, home + 0.35], [0, 0, 1], [1, 0, 0], 0.6, 0.2, 0.35), refuge: [2.6, 0.42, home + 0.1] },
+    bedbug: { kind: 'bedbug', count: n(9), size: 0.062, place: onPlane([2.86, 0.552, home + 0.6], [0, 0, 1], [1, 0, 0], 0.55, 0.17, 0.35), refuge: [2.6, 0.42, home + 0.1] },
     flea: { kind: 'flea', count: n(10), size: 0.06, place: jumping([-2.2, 0.035, home - 2.35], 0.75), refuge: [-3.3, 0.03, home - 2.8] },
     tick: { kind: 'tick', count: n(6), size: 0.07, place: onPlane([hedge[0] - 0.5, 0.42, hedge[2] + 0.1], [0, 1, 0], [0, 0, 1], 0.24, 0.75, 0.22), refuge: [hedge[0] + 0.6, 0, hedge[2]] },
   }
