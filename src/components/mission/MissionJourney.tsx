@@ -57,7 +57,7 @@ export function MissionJourney({ intro, finale }: { intro: ReactNode; finale: Re
   const [load, setLoad] = useState(false)
   const [ready, setReady] = useState(false)
   const [active, setActive] = useState(true)
-  const [dark, setDark] = useState(false)
+  const [cut, setCut] = useState(false)
   const [current, setCurrent] = useState(0)
 
   const rootRef = useRef<HTMLDivElement>(null)
@@ -83,10 +83,8 @@ export function MissionJourney({ intro, finale }: { intro: ReactNode; finale: Re
     const sections = Array.from(root.querySelectorAll<HTMLElement>('.mission__chapter'))
 
     const copies = sections.map((section) => section.querySelector<HTMLElement>('.mission__copy')).filter((copy) => copy !== null)
-    const scrim = root.querySelector<HTMLElement>('.mission__scrim')
     const line = root.querySelector<HTMLElement>('.mission__route-line')
     const shown: number[] = []
-    let textShown = -1
 
     const update = () => {
       const anchors = anchorsRef.current
@@ -101,19 +99,13 @@ export function MissionJourney({ intro, finale }: { intro: ReactNode; finale: Re
       storyRef.current = t
       // Пишем направо opacity/transform на нужните слоеве. CSS променлива върху общия контейнер
       // би карала браузъра да преизчислява целия текст на всеки кадър от скрола.
-      let text = 0
       copies.forEach((copy, i) => {
         const vis = motion ? Math.min(1, Math.max(0, (0.44 - Math.abs(t - i)) / 0.14)) : 1
-        text = Math.max(text, vis)
         if (shown[i] === vis) return
         shown[i] = vis
         copy.style.opacity = vis === 1 ? '' : vis.toFixed(3)
         copy.style.transform = vis === 1 ? '' : `translate3d(0, ${((1 - vis) * 24).toFixed(1)}px, 0)`
       })
-      if (scrim && textShown !== text) {
-        textShown = text
-        scrim.style.opacity = text.toFixed(3)
-      }
       if (line) line.style.transform = `scaleX(${(t / (anchors.length - 1)).toFixed(4)})`
       setCurrent(Math.round(t))
     }
@@ -135,8 +127,9 @@ export function MissionJourney({ intro, finale }: { intro: ReactNode; finale: Re
         const copy = section.querySelector<HTMLElement>('.mission__copy')
         if (!view || !copy) return 0.5
         const style = getComputedStyle(view)
-        const textTop = i === sections.length - 1 ? parseFloat(style.paddingTop) : vh - parseFloat(style.paddingBottom) - copy.offsetHeight
-        return Math.min(0.5, Math.max(0.2, (bar + textTop) / 2 / vh))
+        if (i === sections.length - 1) return (bar + parseFloat(style.paddingTop)) / 2 / vh
+        // Сцената е между долния край на плочата с текста и маршрута.
+        return Math.min(0.78, (copy.offsetHeight + vh - parseFloat(style.paddingBottom)) / 2 / vh)
       })
       update()
     }
@@ -191,7 +184,7 @@ export function MissionJourney({ intro, finale }: { intro: ReactNode; finale: Re
   const onFail = useCallback(() => setFailed(true), [])
 
   return (
-    <div ref={rootRef} className={`mission ${motion ? 'mission--live' : 'mission--static'}`} data-topbar="dark">
+    <div ref={rootRef} className={`mission ${motion ? 'mission--live' : 'mission--static'}`}>
       <div className="mission__hud">
         <nav className="mission__route" aria-label="Сцени и услуги">
           <span className="mission__route-line" aria-hidden="true" />
@@ -230,14 +223,12 @@ export function MissionJourney({ intro, finale }: { intro: ReactNode; finale: Re
             <div className={`mission__canvas${ready ? ' is-ready' : ''}`}>
               <MissionBoundary onFail={onFail}>
                 <Suspense fallback={null}>
-                  <MissionScene storyRef={storyRef} freeRef={freeRef} compact={compact} active={active} onReady={onReady} onCut={setDark} onLost={onFail} />
+                  <MissionScene storyRef={storyRef} freeRef={freeRef} compact={compact} active={active} onReady={onReady} onCut={setCut} onLost={onFail} />
                 </Suspense>
               </MissionBoundary>
             </div>
           )}
-          <span className="mission__shade" />
-          <span className="mission__scrim" />
-          <span className={`mission__cut${dark ? ' is-dark' : ''}`} />
+          <span className={`mission__cut${cut ? ' is-on' : ''}`} />
         </div>
       )}
 

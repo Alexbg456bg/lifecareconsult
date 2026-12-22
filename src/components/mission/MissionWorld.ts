@@ -94,16 +94,22 @@ function softDot() {
 const SKY_SHADER = {
   vertexShader: `varying vec3 vDir; void main(){ vDir = position; vec4 p = projectionMatrix * mat4(mat3(modelViewMatrix)) * vec4(position, 1.0); gl_Position = p.xyww; }`,
   fragmentShader: `
-    uniform vec3 top; uniform vec3 mid; uniform vec3 low; uniform float stars; varying vec3 vDir;
-    float hash(vec3 p){ return fract(sin(dot(p, vec3(12.9898,78.233,45.164))) * 43758.5453); }
+    uniform vec3 top; uniform vec3 mid; uniform vec3 low; uniform vec3 sun; varying vec3 vDir;
+    float hash(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
+    float noise(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x), mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), f.x), f.y); }
+    float fbm(vec2 p){ float a = 0.5, s = 0.0; for (int i = 0; i < 4; i++) { s += a * noise(p); p = p * 2.03 + 7.1; a *= 0.5; } return s; }
     void main(){
       vec3 d = normalize(vDir);
       float h = d.y;
       vec3 c = mix(low, mid, smoothstep(-0.02, 0.2, h));
       c = mix(c, top, smoothstep(0.14, 0.62, h));
-      vec3 g = floor(d * 150.0);
-      float s = step(0.9972, hash(g)) * smoothstep(0.12, 0.5, h) * stars;
-      c += s * (0.35 + 0.65 * hash(g + 3.0));
+      // Купести облаци върху въображаем таван; към хоризонта се стапят във въздуха.
+      vec2 q = d.xz / (h + 0.16) * 1.15;
+      float n = fbm(q);
+      float cloud = smoothstep(0.5, 0.72, n) * smoothstep(0.03, 0.2, h);
+      float shade = smoothstep(0.45, 0.8, fbm(q + sun.xz * 0.22));
+      c = mix(c, mix(vec3(1.0), mix(mid, vec3(0.72, 0.76, 0.82), 0.6), shade * 0.62), cloud * 0.9);
+      c += vec3(1.0, 0.86, 0.62) * pow(max(dot(d, normalize(sun)), 0.0), 24.0) * 0.3;
       gl_FragColor = vec4(c, 1.0);
       #include <tonemapping_fragment>
       #include <colorspace_fragment>
@@ -126,9 +132,9 @@ export class MissionWorld {
   private yard = new THREE.Group()
   private grass: THREE.InstancedMesh
   private sky: THREE.Mesh<THREE.SphereGeometry, THREE.ShaderMaterial>
-  private hemi = new THREE.HemisphereLight('#aebfe0', '#5a4a3c', 1)
-  private sun = new THREE.DirectionalLight('#ffd2a6', 1)
-  private key = new THREE.SpotLight('#ffe2bd', 50, 26, 0.72, 0.75, 1.7)
+  private hemi = new THREE.HemisphereLight('#dfeaf6', '#a2907c', 1)
+  private sun = new THREE.DirectionalLight('#fff0d8', 1)
+  private key = new THREE.SpotLight('#fff1df', 50, 26, 0.72, 0.75, 1.7)
   private flash = new THREE.SpotLight('#fff1d6', 0, 9, 0.2, 0.55, 1.4)
   private lamps = [new THREE.PointLight('#ffc27a', 0, 15, 1.7), new THREE.PointLight('#ffc27a', 0, 15, 1.7)]
   private beam: THREE.Mesh<THREE.ConeGeometry, THREE.ShaderMaterial>
@@ -261,7 +267,7 @@ export class MissionWorld {
         side: THREE.BackSide,
         depthWrite: false,
         fog: false,
-        uniforms: { top: { value: new THREE.Color() }, mid: { value: new THREE.Color() }, low: { value: new THREE.Color() }, stars: { value: 0 } },
+        uniforms: { top: { value: new THREE.Color() }, mid: { value: new THREE.Color() }, low: { value: new THREE.Color() }, sun: { value: new THREE.Vector3(-14, 15, 10) } },
       }),
     )
     this.sky.frustumCulled = false
@@ -357,7 +363,6 @@ export class MissionWorld {
     ;(u.top.value as THREE.Color).setRGB(v[0], v[1], v[2])
     ;(u.mid.value as THREE.Color).setRGB(v[3], v[4], v[5])
     ;(u.low.value as THREE.Color).setRGB(v[6], v[7], v[8])
-    u.stars.value = windowed(0.6, 1.8, 4, 5, t)
     this.fog.color.setRGB(v[9], v[10], v[11])
     this.fog.near = v[12]
     this.fog.far = v[13]
@@ -365,7 +370,7 @@ export class MissionWorld {
     this.hemi.intensity = v[14]
     this.sun.intensity = v[15]
     scene.environmentIntensity = v[16]
-    this.sun.color.setRGB(mix(0.62, 1, smooth(4, 6, t) + (1 - smooth(0.4, 1.4, t))), mix(0.72, 0.78, smooth(4, 6, t)), mix(1, 0.55, smooth(4, 6, t) + (1 - smooth(0.4, 1.4, t))))
+    this.sun.color.setRGB(1, mix(0.9, 0.8, smooth(6.2, 7, t)), mix(0.76, 0.56, smooth(6.2, 7, t)))
     const focusZ = this.cam[2] - 5
     this.sun.target.position.set(1, 0, t > 6.3 ? -80 : focusZ)
     this.sun.position.set(this.sun.target.position.x - 14, 15, this.sun.target.position.z + (t > 6.3 ? -12 : 10))
@@ -380,7 +385,7 @@ export class MissionWorld {
     const center = SET_Z[building]
     LAMPS[building].forEach((p, i) => {
       this.lamps[i].position.set(p[0], p[1] - 0.15, center + p[2])
-      this.lamps[i].intensity = (building === 'farm' ? 34 : building === 'block' ? 15 : 9) * (1 - 0.55 * smooth(5.4, 6.8, t))
+      this.lamps[i].intensity = (building === 'farm' ? 22 : building === 'block' ? 10 : 7)
     })
 
     // ---------- Работните сцени ----------

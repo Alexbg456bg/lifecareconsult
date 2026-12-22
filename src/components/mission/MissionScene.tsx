@@ -111,7 +111,7 @@ function World({ storyRef, freeRef, compact, onReady, onCut }: MissionSceneProps
 
 const CAMERA_START = { fov: 42, near: 0.08, far: 190, position: [0, 1.5, 6] as [number, number, number] }
 const RESIZE = { scroll: false, debounce: { scroll: 0, resize: 0 } }
-const GL = { antialias: true, alpha: false, powerPreference: 'high-performance' as const, toneMapping: THREE.ACESFilmicToneMapping, toneMappingExposure: 1.15 }
+const GL = { antialias: true, alpha: false, powerPreference: 'high-performance' as const, toneMapping: THREE.NeutralToneMapping, toneMappingExposure: 0.95 }
 
 /** memo: смяната на активната спирка в страницата не бива да пререндира платното. */
 export default memo(function MissionScene(props: MissionSceneProps) {
