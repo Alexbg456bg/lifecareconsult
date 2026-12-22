@@ -4,7 +4,7 @@ import * as THREE from 'three'
  * Общите материали на 3D света (един екземпляр за целия сайт). Цветът идва от върховете,
  * затова тук са само „усещанията“: дърво, мазилка, метал... Текстурите са процедурни (без файлове).
  */
-export type Surface = 'matte' | 'plaster' | 'concrete' | 'wood' | 'metal' | 'fabric' | 'gloss' | 'glass' | 'glow'
+export type Surface = 'matte' | 'plaster' | 'concrete' | 'wood' | 'metal' | 'fabric' | 'gloss' | 'glass' | 'glow' | 'suit'
 
 type Paint = (ctx: CanvasRenderingContext2D, size: number, random: () => number) => void
 
@@ -84,6 +84,28 @@ const weave: Paint = (ctx, size) => {
     }
 }
 
+/** Гънките на защитния гащеризон. */
+const creases: Paint = (ctx, size, random) => {
+  ctx.fillStyle = '#808080'
+  ctx.fillRect(0, 0, size, size)
+  for (let i = 0; i < 46; i += 1) {
+    const x = random() * size
+    const y = random() * size
+    const len = 18 + random() * 60
+    const a = (random() - 0.5) * 1.5 + (random() > 0.5 ? 0 : Math.PI)
+    const v = random() > 0.5 ? 235 : 40
+    for (let k = 5; k > 0; k -= 1) {
+      ctx.strokeStyle = `rgba(${v},${v},${v},0.09)`
+      ctx.lineWidth = k * 2.2
+      ctx.lineCap = 'round'
+      ctx.beginPath()
+      ctx.moveTo(x, y)
+      ctx.quadraticCurveTo(x + Math.cos(a) * len * 0.5 + 8, y + Math.sin(a) * len * 0.5 - 8, x + Math.cos(a) * len, y + Math.sin(a) * len)
+      ctx.stroke()
+    }
+  }
+}
+
 let cache: Record<Surface, THREE.Material> | null = null
 
 export function surfaces(): Record<Surface, THREE.Material> {
@@ -92,6 +114,7 @@ export function surfaces(): Record<Surface, THREE.Material> {
   const concrete = canvasTexture(256, 23, speckle(214, 110, 1500, 6), true)
   const wood = canvasTexture(256, 37, planks, true)
   const fabric = canvasTexture(128, 5, weave, true)
+  const suitBump = canvasTexture(256, 71, creases, false)
   const std = (p: THREE.MeshStandardMaterialParameters) => new THREE.MeshStandardMaterial({ vertexColors: true, ...p })
   cache = {
     matte: std({ roughness: 0.85, metalness: 0 }),
@@ -102,6 +125,7 @@ export function surfaces(): Record<Surface, THREE.Material> {
     fabric: std({ roughness: 1, metalness: 0, map: fabric }),
     gloss: std({ roughness: 0.22, metalness: 0.05 }),
     glass: std({ roughness: 0.08, metalness: 0.1, transparent: true, opacity: 0.28, depthWrite: false }),
+    suit: std({ roughness: 0.78, metalness: 0, bumpMap: suitBump, bumpScale: 2.4 }),
     glow: new THREE.MeshBasicMaterial({ vertexColors: true, toneMapped: false }),
   }
   return cache

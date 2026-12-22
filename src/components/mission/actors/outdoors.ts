@@ -1,0 +1,164 @@
+import * as THREE from 'three'
+
+import { buildParts, seededRandom, type BuiltPart, type SceneBuilder, type Vec3 } from '../kit/builder'
+import { HEDGE } from '../journey'
+
+/** Мека „възглавница“ от листа: гладки нормали с леко накъсване, вместо ръбести стени. */
+function foliage(radius: number, seed: number) {
+  const g = new THREE.IcosahedronGeometry(1, 4)
+  const p = g.getAttribute('position')
+  const n = new THREE.BufferAttribute(new Float32Array(p.count * 3), 3)
+  const v = new THREE.Vector3()
+  for (let i = 0; i < p.count; i += 1) {
+    v.fromBufferAttribute(p, i)
+    const wave = Math.sin(v.x * 7 + seed) * Math.cos(v.y * 8 + seed * 2) + 0.6 * Math.sin(v.z * 13 + v.y * 9 + seed)
+    const fine = Math.sin(v.x * 31 + v.y * 27 + seed) * Math.sin(v.z * 29 + v.y * 17)
+    const k = 1 + wave * 0.075 + fine * 0.03
+    n.setXYZ(i, v.x + fine * 0.35, v.y + wave * 0.16, v.z - fine * 0.35)
+    p.setXYZ(i, v.x * k * radius, v.y * k * radius * 0.88, v.z * k * radius)
+  }
+  g.setAttribute('normal', n)
+  g.normalizeNormals()
+  return g
+}
+
+/** Улицата, хълмовете, дърветата и дворът на финала. */
+
+function tree(b: SceneBuilder, at: Vec3, h: number, tint: string, random: () => number, blobs: number) {
+  b.group(at, [0, random() * 6, 0], () => {
+    b.tube([[0, -0.1, 0], [0.06, h * 0.25, 0.03], [-0.03, h * 0.5, 0], [0.05, h * 0.72, 0.04]], h * 0.028, { color: '#4a3527', surface: 'wood', radial: 7, segments: 10, ao: 0.3 })
+    for (let i = 0; i < blobs; i += 1) {
+      const a = random() * Math.PI * 2
+      const k = i / blobs
+      const r = h * 0.2 * (1 - k * 0.45) * random() ** 0.5
+      const g = foliage(h * (0.21 - k * 0.055) * (0.8 + random() * 0.4), i * 3.1)
+      const c = new THREE.Color(tint).offsetHSL((random() - 0.5) * 0.03, 0, (random() - 0.5) * 0.05)
+      b.add(g, { at: [Math.cos(a) * r, h * (0.56 + k * 0.4), Math.sin(a) * r], color: `#${c.getHexString()}`, surface: 'matte', ao: 0.5 })
+    }
+  })
+}
+
+export function buildLandscape(compact: boolean): BuiltPart[] {
+  return buildParts((b) => {
+    const random = seededRandom(41)
+    b.plane(260, 260, { at: [0, -0.03, -40], rot: [-Math.PI / 2, 0, 0], color: '#4d4b37', surface: 'concrete', tile: 3.2, ao: 0 })
+    // Чакълената улица
+    b.plane(5.2, 27, { at: [0, -0.015, -0.6], rot: [-Math.PI / 2, 0, 0], color: '#82766a', surface: 'concrete', tile: 1.6, ao: 0 })
+    b.plane(9, 7.4, { at: [3.4, -0.018, -4.5], rot: [-Math.PI / 2, 0, 0.1], color: '#7b7064', surface: 'concrete', tile: 1.7, ao: 0 })
+    b.plane(6.5, 7.6, { at: [0, -0.012, -33.5], rot: [-Math.PI / 2, 0, 0], color: '#7f7973', surface: 'concrete', tile: 1.4, ao: 0 })
+    b.plane(6, 7.6, { at: [0, -0.012, -56.5], rot: [-Math.PI / 2, 0, 0], color: '#857d74', surface: 'concrete', tile: 1.4, ao: 0 })
+    // Хълмове на хоризонта
+    for (let i = 0; i < 22; i += 1) {
+      const a = (i / 22) * Math.PI * 2
+      const r = 88 + random() * 16
+      b.sphere(1, { at: [Math.cos(a) * r, -4, -40 + Math.sin(a) * r], scale: [22 + random() * 12, 9 + random() * 9, 16], color: i % 2 ? '#2f3a37' : '#364038', segments: 14, ao: 0 })
+    }
+    // Дървета покрай улицата
+    const spots: Vec3[] = [
+      [-9, 0, -2], [-12, 0, -9], [11.5, 0, -10], [13, 0, 1], [-10.5, 0, -17], [10.5, 0, -19.5], [-8.6, 0, -33.5], [8.8, 0, -34], [-9.5, 0, -44], [10, 0, -50],
+      [-8, 0, -56.5], [8.5, 0, -57], [-9.5, 0, -68], [10.6, 0, -70], [-9.6, 0, -78], [11, 0, -84], [-8, 0, -90], [7, 0, -92],
+    ]
+    for (const [i, s] of spots.entries()) {
+      if (compact && i % 2) continue
+      tree(b, s, 4.6 + random() * 3, i % 3 ? '#46583a' : '#5a5e35', random, compact ? 6 : 10)
+    }
+    // Дървена ограда край фермата
+    for (const side of [-1, 1])
+      for (let i = 0; i < 9; i += 1) {
+        const x = side * (7.4 + i * 0)
+        const z = 7 - i * 2.1
+        b.box(0.11, 1.05 + random() * 0.08, 0.11, { at: [x, 0, z], rot: [0, 0, (random() - 0.5) * 0.06], round: 0.015, color: '#6c5140', surface: 'wood' })
+        if (i < 8) for (const y of [0.42, 0.82]) b.box(0.04, 0.1, 2.15, { at: [x, y, z - 1.05], rot: [(random() - 0.5) * 0.03, 0, 0], color: '#7a5d49', surface: 'wood' })
+      }
+  })
+}
+
+export function buildYard(compact: boolean): BuiltPart[] {
+  return buildParts((b) => {
+    const random = seededRandom(77)
+    b.plane(24, 30, { at: [0, -0.02, -86], rot: [-Math.PI / 2, 0, 0], color: '#6d7f45', surface: 'concrete', tile: 2.6, ao: 0 })
+    // Плочи до къщата
+    for (let i = 0; i < 9; i += 1)
+      b.box(1.1 + random() * 0.2, 0.05, 0.72, { at: [(random() - 0.5) * 0.25, -0.02, -74.2 - i * 0.98], rot: [0, (random() - 0.5) * 0.14, 0], round: 0.02, color: i % 2 ? '#b3a798' : '#a69a8b', surface: 'concrete' })
+    // Жив плет зад високата трева
+    for (let i = 0; i < (compact ? 7 : 13); i += 1) {
+      const g = foliage(0.66 + random() * 0.22, i * 2.3)
+      b.add(g, { at: [HEDGE[0] + 1.35 + random() * 0.3, 0.55, -76.6 - i * (compact ? 1.45 : 0.78)], color: i % 2 ? '#42602f' : '#4c6a35', ao: 0.55 })
+    }
+    // Бяла ограда в дъното и вляво
+    const picket = (x: number, z: number, ry: number) =>
+      b.group([x, 0, z], [0, ry, 0], () => {
+        b.extrude([[-0.045, 0], [0.045, 0], [0.045, 0.9], [0, 0.98], [-0.045, 0.9]], 0.022, { color: '#e9e2d8', surface: 'wood' })
+      })
+    const step = compact ? 0.32 : 0.19
+    for (let z = -75; z > -94; z -= step) picket(-6.4, z, Math.PI / 2)
+    for (const y of [0.28, 0.7]) b.box(0.03, 0.07, 19, { at: [-6.44, y, -84.5], color: '#ddd5ca', surface: 'wood' })
+    // Пейка и цветя
+    b.group([-4.9, 0, -79.2], [0, 1.3, 0], () => {
+      for (const y of [0, 1, 2]) b.box(1.5, 0.035, 0.11, { at: [0, 0.44, -0.13 + y * 0.13], round: 0.01, color: '#9a6b45', surface: 'wood' })
+      for (const y of [0, 1]) b.box(1.5, 0.11, 0.035, { at: [0, 0.6 + y * 0.15, -0.22], rot: [-0.12, 0, 0], round: 0.01, color: '#9a6b45', surface: 'wood' })
+      for (const x of [-0.62, 0.62]) {
+        b.box(0.05, 0.44, 0.38, { at: [x, 0, 0], round: 0.01, color: '#262322', surface: 'metal' })
+        b.box(0.05, 0.42, 0.05, { at: [x, 0.42, -0.24], rot: [-0.12, 0, 0], round: 0.01, color: '#262322', surface: 'metal' })
+      }
+    })
+    for (let i = 0; i < (compact ? 14 : 40); i += 1) {
+      const x = -5.7 + random() * 1.3
+      const z = -81 - random() * 7
+      const h = 0.22 + random() * 0.2
+      b.cylinder(0.006, 0.009, h, { at: [x, 0, z], segments: 5, color: '#55723a' })
+      b.sphere(0.05 + random() * 0.02, { at: [x, h + 0.02, z], scale: [1, 0.6, 1], segments: 8, color: ['#c80f0f', '#f7f3ef', '#e9b84a'][i % 3], ao: 0.2 })
+    }
+  })
+}
+
+/** Трева: един InstancedMesh от тънки листа. */
+export function buildGrass(count: number, tall: number, shadows: boolean): THREE.InstancedMesh {
+  const random = seededRandom(9)
+  const blade = new THREE.PlaneGeometry(0.021, 1, 1, 3)
+  blade.translate(0, 0.5, 0)
+  const p = blade.getAttribute('position')
+  const shade = new Float32Array(p.count * 3)
+  for (let i = 0; i < p.count; i += 1) {
+    const y = p.getY(i)
+    shade.fill(0.28 + y * 0.72, i * 3, i * 3 + 3)
+    p.setX(i, p.getX(i) * (1 - y * 0.92))
+    p.setZ(i, y * y * 0.22)
+  }
+  blade.computeVertexNormals()
+  blade.setAttribute('color', new THREE.BufferAttribute(shade, 3))
+  const material = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.9, side: THREE.DoubleSide })
+  const mesh = new THREE.InstancedMesh(blade, material, count + tall)
+  const m = new THREE.Matrix4()
+  const q = new THREE.Quaternion()
+  const e = new THREE.Euler()
+  const c = new THREE.Color()
+  for (let i = 0; i < count + tall; i += 1) {
+    const isTall = i >= count
+    let x: number
+    let z: number
+    let h: number
+    if (isTall) {
+      x = HEDGE[0] + (random() - 0.45) * 1.5
+      z = HEDGE[2] + (random() - 0.5) * 6
+      h = 0.4 + random() * 0.55
+    } else if (i % 3 === 0) {
+      x = (random() > 0.5 ? 1 : -1) * (2.7 + random() ** 1.6 * 5)
+      z = 7 - random() * 20
+      h = 0.1 + random() * 0.2
+    } else {
+      x = (random() - 0.5) * 11
+      z = -73.5 - random() * 17
+      if (Math.abs(x) < 0.75 && z > -83) x += x < 0 ? -0.8 : 0.8
+      h = 0.07 + random() * 0.12
+    }
+    e.set((random() - 0.5) * 0.4, random() * Math.PI * 2, (random() - 0.5) * 0.4)
+    m.compose(new THREE.Vector3(x, -0.02, z), q.setFromEuler(e), new THREE.Vector3(1, h, h))
+    mesh.setMatrixAt(i, m)
+    c.set(random() > 0.35 ? '#6f8a3f' : '#93a04f').offsetHSL(0, 0, (random() - 0.5) * 0.09)
+    mesh.setColorAt(i, c)
+  }
+  mesh.receiveShadow = shadows
+  mesh.frustumCulled = false
+  return mesh
+}
