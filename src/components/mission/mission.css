@@ -11,7 +11,8 @@
 
 .mission {
   --hud: 5.2rem;
-  --side: max(var(--gutter), calc(50cqw - 44rem));
+  /* На широк екран плочата остава до левия ръб, под логото, вместо да се откъсне към средата. */
+  --side: max(var(--gutter), min(calc(50cqw - 44rem), 6.5cqw));
   /* Плочата под текста: плътна, за да не се слива със сцената и сцената да не се затъмнява. */
   --sheet: #fbf8f4;
   position: relative;
@@ -431,6 +432,51 @@
     bottom: auto;
     height: 100vh;
     height: 100svh;
+  }
+}
+
+/* ---------- Големи монитори: текстът и маршрутът растат заедно с екрана ---------- */
+
+@media (min-width: 1800px) and (min-height: 860px) {
+  .mission__copy {
+    zoom: 1.14;
+  }
+}
+
+@media (min-width: 2200px) and (min-height: 1020px) {
+  .mission {
+    --hud: 6.3rem;
+  }
+
+  .mission__copy {
+    zoom: 1.32;
+  }
+
+  .mission__route a {
+    font-size: 1rem;
+  }
+
+  .mission__route-dot {
+    width: 1.1rem;
+    height: 1.1rem;
+  }
+
+  .mission__route::before,
+  .mission__route-line {
+    top: 0.95rem;
+    height: 3px;
+  }
+
+  .mission__motion {
+    min-height: 3.1rem;
+    padding-inline: 1.3rem;
+    font-size: 1rem;
+  }
+}
+
+@media (min-width: 2600px) and (min-height: 1180px) {
+  .mission__copy {
+    zoom: 1.52;
   }
 }
 

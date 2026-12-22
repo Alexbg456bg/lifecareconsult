@@ -1,7 +1,8 @@
-import { memo, useEffect, useMemo, useRef, type RefObject } from 'react'
+import { memo, useEffect, useMemo, useRef, useState, type RefObject } from 'react'
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import * as THREE from 'three'
 
+import { surfaces } from './kit/surfaces'
 import { MissionWorld } from './MissionWorld'
 import { SET_Z } from './missionLayout'
 import { ServiceVan } from './props/ServiceVan'
@@ -28,21 +29,39 @@ export type MissionSceneProps = {
 const FULL: [number, number] = [0, 1]
 const VAN_LOGO = { x: 1.03, y: 1.25, z: 0.7, size: 0.92 }
 
-function World({ storyRef, freeRef, compact, onReady, onCut }: MissionSceneProps) {
+/** Материали → живата част → бус → ферма → блок → къща: по една стъпка на кадър, за да не замръзва страницата. */
+const STEPS = 6
+
+function StagedWorld(props: MissionSceneProps) {
+  const [step, setStep] = useState(0)
+  useEffect(() => {
+    if (step >= STEPS) return
+    const timer = window.setTimeout(() => {
+      if (step === 0) surfaces()
+      setStep(step + 1)
+    }, 20)
+    return () => window.clearTimeout(timer)
+  }, [step])
+  return step > 0 ? <World {...props} step={step} /> : null
+}
+
+function World({ storyRef, freeRef, compact, onReady, onCut, step }: MissionSceneProps & { step: number }) {
   const world = useMemo(() => new MissionWorld(compact), [compact])
   const { gl, scene } = useThree()
   const farm = useRef<THREE.Group>(null)
   const block = useRef<THREE.Group>(null)
   const home = useRef<THREE.Group>(null)
   const van = useRef<THREE.Group>(null)
-  const state = useRef({ shown: -1, frames: 0, cut: 0, ready: false })
+  const state = useRef({ shown: -1, frames: 0, cut: 0, ready: false, shaders: 'none' as 'none' | 'compiling' | 'done' })
 
   useEffect(() => world.light(gl, scene), [gl, scene, world])
 
   useFrame(({ camera, clock, size }, delta) => {
     // Отраженията променят шейдърите — подготовката започва чак когато ги има.
-    if (!scene.environment) return
+    if (!scene.environment || step < STEPS) return world.hold(scene)
     const st = state.current
+    // Докато видеокартата компилира шейдърите на заден план, сцената не се рисува и страницата не блокира.
+    if (st.shaders === 'compiling') return
     const goal = storyRef.current ?? 0
     if (st.shown < 0) st.shown = goal
 
@@ -75,6 +94,14 @@ function World({ storyRef, freeRef, compact, onReady, onCut }: MissionSceneProps
       home: home.current,
     })
 
+    if (st.shaders === 'none') {
+      st.shaders = 'compiling'
+      world.prepare(gl, scene, camera, () => {
+        st.shaders = 'done'
+      })
+      return
+    }
+
     st.frames += 1
     // Първият кадър рисува всичко, за да няма насичане, когато средата се появи по-късно.
     if (st.frames <= 2) world.warm(scene)
@@ -89,7 +116,7 @@ function World({ storyRef, freeRef, compact, onReady, onCut }: MissionSceneProps
     <>
       <primitive object={world.root} />
       <group ref={van}>
-        <ServiceVan compact={compact} />
+        {step > 1 && <ServiceVan compact={compact} />}
         {[1, -1].map((side) => (
           <mesh key={side} position={[side * VAN_LOGO.x, VAN_LOGO.y, VAN_LOGO.z]} rotation={[0, (side * Math.PI) / 2, 0]}>
             <planeGeometry args={[VAN_LOGO.size, VAN_LOGO.size]} />
@@ -98,13 +125,13 @@ function World({ storyRef, freeRef, compact, onReady, onCut }: MissionSceneProps
         ))}
       </group>
       <group ref={farm} position={[0, 0, SET_Z.farm]}>
-        <FarmSet compact={compact} />
+        {step > 2 && <FarmSet compact={compact} />}
       </group>
       <group ref={block} position={[0, 0, SET_Z.block]}>
-        <BlockSet compact={compact} />
+        {step > 3 && <BlockSet compact={compact} />}
       </group>
       <group ref={home} position={[0, 0, SET_Z.home]}>
-        <HomeSet compact={compact} />
+        {step > 4 && <HomeSet compact={compact} />}
       </group>
     </>
   )
@@ -126,12 +153,17 @@ export default memo(function MissionScene(props: MissionSceneProps) {
       resize={RESIZE}
       gl={GL}
       onCreated={({ gl }) => {
+        // Проверката за грешки чака всеки шейдър поотделно — нужна е само при разработка.
+        gl.debug.checkShaderErrors = import.meta.env.DEV
         if (import.meta.env.DEV) (window as unknown as { __gl: THREE.WebGLRenderer }).__gl = gl
-        gl.domElement.addEventListener('webglcontextlost', props.onLost)
+        // При „Спри анимацията“ платното се маха и контекстът се освобождава нарочно — това не е повреда.
+        gl.domElement.addEventListener('webglcontextlost', () => {
+          if (gl.domElement.isConnected) props.onLost()
+        })
       }}
       aria-hidden="true"
     >
-      <World {...props} />
+      <StagedWorld {...props} />
     </Canvas>
   )
 })

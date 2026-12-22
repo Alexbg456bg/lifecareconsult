@@ -76,6 +76,31 @@ class Actor {
   }
 }
 
+/** Логото е на бял квадрат. Бялото става прозрачно, за да стои като щампа върху плата и ламарината. */
+function logoDecal() {
+  const canvas = document.createElement('canvas')
+  canvas.width = canvas.height = 256
+  const texture = new THREE.CanvasTexture(canvas)
+  const image = new Image()
+  image.onload = () => {
+    const ctx = canvas.getContext('2d', { willReadFrequently: true })
+    if (!ctx) return
+    ctx.drawImage(image, 0, 0, 256, 256)
+    const data = ctx.getImageData(0, 0, 256, 256)
+    const p = data.data
+    for (let i = 0; i < p.length; i += 4) {
+      const ink = 1 - Math.min(p[i], p[i + 1], p[i + 2]) / 255
+      const alpha = Math.min(1, ink * 1.25) * (p[i + 3] / 255)
+      if (ink > 0.02) for (let c = 0; c < 3; c += 1) p[i + c] = Math.max(0, Math.min(255, (p[i + c] - 255 * (1 - ink)) / ink))
+      p[i + 3] = alpha * 255
+    }
+    ctx.putImageData(data, 0, 0)
+    texture.needsUpdate = true
+  }
+  image.src = '/logo-192.png'
+  return texture
+}
+
 function softDot() {
   const canvas = document.createElement('canvas')
   canvas.width = canvas.height = 64
@@ -155,7 +180,7 @@ export class MissionWorld {
   private culled: THREE.Object3D[] = []
 
   constructor(compact: boolean) {
-    const logo = new THREE.TextureLoader().load('/logo-192.png')
+    const logo = logoDecal()
     logo.colorSpace = THREE.SRGBColorSpace
     logo.anisotropy = 4
     this.logo = logo
@@ -293,6 +318,23 @@ export class MissionWorld {
       this.key.shadow.radius = 5
     }
     this.root.add(this.hemi, this.sun, this.sun.target, this.key, this.key.target, this.flash, this.flash.target, ...this.lamps)
+  }
+
+  /** Полуготова сцена не се рисува: иначе всяка стъпка би компилирала шейдърите наново. */
+  hold(scene: THREE.Scene) {
+    scene.visible = false
+  }
+
+  /** Шейдърите се компилират на заден план; дотогава сцената е скрита и страницата не блокира. */
+  prepare(gl: THREE.WebGLRenderer, scene: THREE.Scene, camera: THREE.Camera, done: () => void) {
+    scene.visible = true
+    this.warm(scene)
+    const begin = () => {
+      scene.visible = true
+      done()
+    }
+    gl.compileAsync(scene, camera).then(begin, begin)
+    scene.visible = false
   }
 
   /** При подготовката всичко се рисува веднъж, за да са качени геометрията и шейдърите преди скрола. */

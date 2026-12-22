@@ -40,6 +40,7 @@ function Poster({ id, alt, eager = false }: { id: string; alt: string; eager?: b
   return (
     <picture>
       <source media="(max-width: 760px), (max-aspect-ratio: 9/10)" srcSet={`/mission/${id}-m.webp`} />
+      <source media="(min-aspect-ratio: 17/10)" srcSet={`/mission/${id}-w.webp`} />
       <img src={`/mission/${id}.webp`} alt={alt} loading={eager ? 'eager' : 'lazy'} fetchPriority={eager ? 'high' : 'auto'} decoding="async" />
     </picture>
   )
@@ -59,10 +60,15 @@ export function MissionJourney({ intro, finale }: { intro: ReactNode; finale: Re
   const [active, setActive] = useState(true)
   const [cut, setCut] = useState(false)
   const [current, setCurrent] = useState(0)
+  /** Кой статичен кадър стои пред сцената, докато тя се зарежда: този на текущата спирка */
+  const [cover, setCover] = useState(0)
 
   const rootRef = useRef<HTMLDivElement>(null)
   const storyRef = useRef(0)
   const anchorsRef = useRef<number[]>([])
+  /** При „Спри / Пусни“ височината на секциите се сменя — посетителят остава на същата сцена */
+  const keepRef = useRef(-1)
+  const readyRef = useRef(false)
   const freeRef = useRef<Array<[top: number, bottom: number]>>([])
 
   const possible = webgl && !failed
@@ -112,6 +118,7 @@ export function MissionJourney({ intro, finale }: { intro: ReactNode; finale: Re
       })
       if (line) line.style.transform = `scaleX(${(t / (anchors.length - 1)).toFixed(4)})`
       setCurrent(Math.round(t))
+      if (!readyRef.current) setCover(Math.round(t))
     }
 
     const measure = () => {
@@ -145,6 +152,10 @@ export function MissionJourney({ intro, finale }: { intro: ReactNode; finale: Re
     }
 
     measure()
+    if (keepRef.current >= 0) {
+      window.scrollTo({ top: Math.ceil(anchorsRef.current[keepRef.current]), behavior: 'instant' })
+      keepRef.current = -1
+    }
     const sizes = new ResizeObserver(measure)
     sizes.observe(root)
     const seen = new IntersectionObserver(([entry]) => setActive(entry.isIntersecting))
@@ -186,8 +197,13 @@ export function MissionJourney({ intro, finale }: { intro: ReactNode; finale: Re
 
   const toggleMotion = () => {
     const next = motion ? 'off' : 'on'
+    keepRef.current = current
     setChoice(next)
-    if (next === 'off') setReady(false)
+    if (next === 'off') {
+      setReady(false)
+      readyRef.current = false
+      setCover(current)
+    }
     try {
       window.localStorage.setItem(STORE_KEY, next)
     } catch {
@@ -195,7 +211,10 @@ export function MissionJourney({ intro, finale }: { intro: ReactNode; finale: Re
     }
   }
 
-  const onReady = useCallback(() => setReady(true), [])
+  const onReady = useCallback(() => {
+    readyRef.current = true
+    setReady(true)
+  }, [])
   const onFail = useCallback(() => setFailed(true), [])
 
   return (
@@ -232,7 +251,7 @@ export function MissionJourney({ intro, finale }: { intro: ReactNode; finale: Re
       {motion && (
         <div className="mission__stage" aria-hidden="true">
           <div className={`mission__poster${ready ? ' is-hidden' : ''}`}>
-            <Poster id="pristigane" alt="" eager />
+            <Poster id={ROUTE[cover].id} alt="" eager />
           </div>
           {load && (
             <div className={`mission__canvas${ready ? ' is-ready' : ''}`}>
