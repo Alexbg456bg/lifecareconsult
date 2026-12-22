@@ -7,7 +7,6 @@ import { useCallback, useEffect, useRef, useState, type CSSProperties } from 're
 import { SiteProtectionBlueprint } from '../components/ddd/SiteProtectionBlueprint'
 import { MapScene3D } from '../components/story/MapScene3D'
 import { projectPlevenPin } from '../components/story/map3d/mapGeometry'
-import { MissionSetsLab } from './MissionSetsLab'
 
 const services = [
   { title: 'Дезинфекция', text: 'Срещу вируси, бактерии и гъбички в домове, офиси, входове и работни помещения.' },
@@ -79,7 +78,6 @@ export function AntigravityLab() {
         }
       `}</style>
 
-      <MissionSetsLab />
 
       <section className="section">
         <div className="section-heading">

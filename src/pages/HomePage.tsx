@@ -5,7 +5,7 @@ import { InspectionHero } from '../components/story/InspectionHero'
 import { PlanChapter } from '../components/story/PlanChapter'
 import { ServiceAreaChapter } from '../components/story/ServiceAreaChapter'
 import { ShieldChapter } from '../components/story/ShieldChapter'
-import { contactDetails, featuredPests } from '../data/siteContent'
+import { contactDetails, featuredPests, mainServices } from '../data/siteContent'
 import { localSrcSet, optimizedImage } from '../utils/image'
 
 const trustBadges = ['Бърза реакция', 'За дом и бизнес', 'Безопасна обработка']
@@ -30,21 +30,6 @@ const reasons = [
     number: '04',
     title: 'Решения срещу често срещани вредители',
     text: 'Предлагаме решения срещу хлебарки, дървеници, мравки, мишки и плъхове.',
-  },
-]
-
-const mainServices = [
-  {
-    title: 'Дезинфекция',
-    text: 'Срещу вируси, бактерии и гъбички в домове, офиси, входове и работни помещения.',
-  },
-  {
-    title: 'Дезинсекция',
-    text: 'Срещу хлебарки, дървеници, бълхи, мравки, комари, мухи и кърлежи с професионални методи.',
-  },
-  {
-    title: 'Дератизация',
-    text: 'Срещу мишки и плъхове чрез стратегически поставени капани и примамки.',
   },
 ]
 

@@ -1,0 +1,511 @@
+/* =========================================================
+   Услуги: светла страница със снимки от работата на екипа, без 3D.
+   ========================================================= */
+
+.svc-page {
+  gap: clamp(4rem, 8vw, 7rem);
+}
+
+/* ---------- Начало ---------- */
+
+.svc-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
+  gap: clamp(2rem, 4.5vw, 4rem);
+  align-items: center;
+}
+
+.svc-hero h1 {
+  margin-bottom: 1.4rem;
+  font-size: clamp(2.5rem, 4.8vw, 4.5rem);
+}
+
+.svc-hero .lead {
+  margin: 0 0 2rem;
+  color: var(--color-text);
+}
+
+.svc-hero__photo {
+  margin: 0;
+  overflow: hidden;
+  border-radius: var(--radius-lg);
+  aspect-ratio: 4 / 3;
+  box-shadow: var(--shadow-lift);
+}
+
+.svc-hero__photo img,
+.svc-item__photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Доближаваме екипа: снимката е широк план с много небе и трева. */
+.svc-hero__photo img {
+  scale: 1.38;
+  transform-origin: 48% 82%;
+}
+
+.svc-hero__jump {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  border-block: 1px solid rgba(17, 17, 17, 0.18);
+}
+
+.svc-hero__jump a {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  padding: 1.4rem clamp(1rem, 2vw, 1.75rem);
+  color: var(--color-text-strong);
+  font-family: var(--font-heading);
+  font-size: clamp(1.2rem, 1.9vw, 1.6rem);
+  font-weight: 700;
+  text-decoration: none;
+  transition:
+    background-color 0.25s ease,
+    color 0.25s ease;
+}
+
+.svc-hero__jump a + a {
+  border-left: 1px solid rgba(17, 17, 17, 0.18);
+}
+
+.svc-hero__jump span {
+  color: var(--red);
+  font-family: var(--font-body);
+  transition: color 0.25s ease;
+}
+
+.svc-hero__jump a:hover,
+.svc-hero__jump a:hover span {
+  background: var(--red);
+  color: #fff;
+}
+
+/* ---------- Трите услуги ---------- */
+
+.svc-list {
+  display: grid;
+  gap: clamp(3rem, 6vw, 5.5rem);
+}
+
+.svc-item {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  gap: clamp(1.75rem, 5vw, 4.5rem);
+  align-items: center;
+  scroll-margin-top: 1rem;
+}
+
+.svc-item:nth-child(even) {
+  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+}
+
+.svc-item:nth-child(even) .svc-item__photo {
+  order: 2;
+}
+
+.svc-item__photo {
+  margin: 0;
+  overflow: hidden;
+  border-radius: var(--radius-lg);
+  aspect-ratio: 3 / 2;
+}
+
+.svc-item__copy h2 {
+  margin: 0 0 1rem;
+  font-size: clamp(2.1rem, 3.8vw, 3.4rem);
+}
+
+.svc-item__copy p {
+  margin: 0;
+  font-size: 1.12rem;
+  line-height: 1.7;
+}
+
+.svc-item__copy ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+  margin: 1.5rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.svc-item__copy li {
+  padding: 0.45rem 0.95rem;
+  border: 1px solid rgba(17, 17, 17, 0.2);
+  border-radius: 999px;
+  background: #fff;
+  color: var(--color-text-strong);
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+
+/* ---------- Общо за секциите ---------- */
+
+.svc-section {
+  display: grid;
+  gap: clamp(1.5rem, 3vw, 2.5rem);
+}
+
+.svc-section__heading {
+  display: grid;
+  gap: 0.7rem;
+  max-width: 44rem;
+}
+
+.svc-section__heading h2,
+.svc-section__heading p {
+  margin: 0;
+}
+
+.svc-section__heading p {
+  font-size: 1.1rem;
+}
+
+/* ---------- Къде е проблемът ---------- */
+
+.svc-places {
+  display: grid;
+  grid-template-columns: minmax(15rem, 0.72fr) minmax(0, 1.28fr);
+  overflow: hidden;
+  border: 1px solid rgba(17, 17, 17, 0.14);
+  border-radius: var(--radius-lg);
+  background: #fff;
+}
+
+.svc-places__tabs {
+  display: grid;
+  align-content: start;
+  background: #efe9e2;
+}
+
+.svc-places__tabs button {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  min-height: 4.4rem;
+  padding: 0.8rem 1.5rem;
+  border: 0;
+  border-bottom: 1px solid rgba(17, 17, 17, 0.1);
+  background: transparent;
+  color: var(--color-text-strong);
+  font: inherit;
+  font-size: 1.05rem;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    background-color 0.2s ease,
+    color 0.2s ease;
+}
+
+.svc-places__tabs button:hover {
+  background: #e5ddd4;
+}
+
+.svc-places__tabs button.is-active {
+  background: var(--red);
+  color: #fff;
+}
+
+.svc-places__tabs button:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: -3px;
+}
+
+.svc-places__tabs svg {
+  flex: none;
+  width: 2rem;
+  height: 2rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.svc-places__panel {
+  display: grid;
+  align-content: start;
+  justify-items: start;
+  gap: 1.25rem;
+  padding: clamp(1.5rem, 3.5vw, 2.75rem);
+}
+
+.svc-places__panel h3 {
+  margin: 0;
+  font-size: clamp(1.5rem, 2.4vw, 2.1rem);
+}
+
+.svc-places__panel ul {
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  animation: svc-in 0.3s ease;
+}
+
+@keyframes svc-in {
+  from {
+    opacity: 0;
+  }
+}
+
+.svc-places__panel li {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) 8rem;
+  gap: 1rem;
+  align-items: center;
+  padding: 0.95rem 0;
+  border-top: 1px solid rgba(17, 17, 17, 0.12);
+}
+
+.svc-places__panel strong {
+  color: var(--color-text-strong);
+}
+
+.svc-places__panel li a {
+  justify-self: end;
+  color: var(--red);
+  font-weight: 600;
+  text-underline-offset: 0.25em;
+}
+
+/* ---------- Стъпки ---------- */
+
+.svc-steps {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.svc-steps li {
+  display: grid;
+  gap: 1rem;
+  align-content: start;
+  padding-top: 1.25rem;
+  border-top: 3px solid var(--red);
+  color: var(--color-text-strong);
+  font-size: 1.15rem;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.svc-steps span {
+  color: var(--red);
+  font-family: var(--font-heading);
+  font-size: 2.4rem;
+  font-weight: 700;
+  line-height: 1;
+}
+
+/* ---------- Справочник на вредителите ---------- */
+
+.svc-pests {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.9rem;
+  align-items: start;
+}
+
+.svc-pests details {
+  border: 1px solid rgba(17, 17, 17, 0.14);
+  border-radius: var(--radius);
+  background: #fff;
+}
+
+.svc-pests details[open] {
+  border-color: var(--red);
+}
+
+.svc-pests summary {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 1.1rem;
+  padding: 0.8rem 3.4rem 0.8rem 0.8rem;
+  border-radius: var(--radius);
+  cursor: pointer;
+  list-style: none;
+}
+
+.svc-pests summary::-webkit-details-marker {
+  display: none;
+}
+
+.svc-pests summary::before,
+.svc-pests summary::after {
+  content: '';
+  position: absolute;
+  right: 1.4rem;
+  top: 50%;
+  width: 1rem;
+  height: 2px;
+  background: var(--red);
+  transition: rotate 0.25s ease;
+}
+
+.svc-pests summary::after {
+  rotate: 90deg;
+}
+
+.svc-pests details[open] summary::after {
+  rotate: 0deg;
+}
+
+.svc-pests summary:focus-visible {
+  outline: 3px solid var(--red);
+  outline-offset: 2px;
+}
+
+.svc-pests img {
+  flex: none;
+  width: 4.5rem;
+  height: 4.5rem;
+  border-radius: 0.9rem;
+  object-fit: cover;
+  background: #e5ddd4;
+}
+
+.svc-pests summary > span {
+  display: grid;
+  gap: 0.15rem;
+  color: var(--color-text-strong);
+  font-family: var(--font-heading);
+  font-size: 1.35rem;
+  font-weight: 700;
+}
+
+.svc-pests small {
+  color: var(--red);
+  font-family: var(--font-body);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+}
+
+.svc-pests details > p {
+  margin: 0;
+  padding: 0.3rem 1.4rem 1.4rem;
+  line-height: 1.7;
+}
+
+/* ---------- Финал ---------- */
+
+.svc-final > div:first-child {
+  max-width: 44rem;
+}
+
+.svc-final .svc-final__kicker {
+  margin-bottom: 0.9rem;
+  color: #fff;
+  font-size: 0.76rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+}
+
+.svc-final .svc-final__lead {
+  margin-bottom: 0.7rem;
+  color: #fff;
+  font-size: 1.15rem;
+}
+
+/* ---------- Таблет и телефон ---------- */
+
+@media (max-width: 920px) {
+  .svc-hero,
+  .svc-item,
+  .svc-item:nth-child(even),
+  .svc-places {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .svc-item:nth-child(even) .svc-item__photo {
+    order: 0;
+  }
+
+  .svc-steps {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .svc-places__tabs {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .svc-places__tabs button:nth-child(odd) {
+    border-right: 1px solid rgba(17, 17, 17, 0.1);
+  }
+}
+
+@media (max-width: 640px) {
+  .svc-hero {
+    gap: 1.6rem;
+  }
+
+  .svc-hero .lead {
+    margin-bottom: 1.4rem;
+  }
+
+  .svc-hero__jump {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .svc-hero__jump a {
+    min-height: 3.4rem;
+    padding: 0.8rem 0.25rem;
+  }
+
+  .svc-hero__jump a + a {
+    border-top: 1px solid rgba(17, 17, 17, 0.18);
+    border-left: 0;
+  }
+
+  .svc-places__tabs button {
+    gap: 0.65rem;
+    min-height: 3.8rem;
+    padding: 0.6rem 0.8rem;
+    font-size: 0.94rem;
+    line-height: 1.25;
+  }
+
+  .svc-places__tabs svg {
+    width: 1.6rem;
+    height: 1.6rem;
+  }
+
+  .svc-places__panel li {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0.2rem 1rem;
+  }
+
+  .svc-places__where {
+    grid-column: 1 / -1;
+    font-size: 0.95rem;
+  }
+
+  .svc-places__panel .button {
+    width: 100%;
+  }
+
+  .svc-steps li {
+    font-size: 1.05rem;
+  }
+
+  .svc-pests {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .svc-places__panel ul {
+    animation: none;
+  }
+}
