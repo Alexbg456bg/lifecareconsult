@@ -509,9 +509,9 @@ export function BlockSet({ compact = false }: { compact?: boolean }) {
         surface: 'gloss',
         ao: 0,
       })
-      // Фини пукнатини плътно по мазилката над отвора
-      b.box(0.008, 0.42, 0.013, { at: [sx - 0.006, 1.84, sz - 0.36], rot: [0.34, 0, 0], color: '#788087', surface: 'matte', ao: 0 })
-      b.box(0.008, 0.28, 0.011, { at: [sx - 0.006, 2.18, sz - 0.21], rot: [-0.24, 0, 0], color: '#788087', surface: 'matte', ao: 0 })
+      // Фини, ненатрапчиви пукнатини плътно по мазилката над отвора
+      b.box(0.004, 0.24, 0.011, { at: [sx - 0.003, 1.82, sz - 0.34], rot: [0.22, 0, 0], color: '#a8b0b6', surface: 'matte', ao: 0 })
+      b.box(0.004, 0.16, 0.01, { at: [sx - 0.003, 2.02, sz - 0.27], rot: [-0.28, 0, 0], color: '#a8b0b6', surface: 'matte', ao: 0 })
 
       // Стълбище отдясно зад шахтата (z = 0.85..3.05, x = 2.65..4.74)
       const stepCount = 9
