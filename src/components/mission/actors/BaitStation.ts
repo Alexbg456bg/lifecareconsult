@@ -10,6 +10,7 @@ export class BaitStation {
   private key = new THREE.Group()
 
   constructor(shadows: boolean) {
+    this.root.scale.setScalar(1.18)
     const add = (parent: THREE.Object3D, parts: ReturnType<typeof buildParts>) => {
       for (const { surface, geometry } of parts) {
         const mesh = new THREE.Mesh(geometry, surfaces()[surface])

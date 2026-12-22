@@ -2,7 +2,7 @@ import * as THREE from 'three'
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js'
 
 import { BaitStation } from './actors/BaitStation'
-import { buildGrass, buildLandscape, buildYard } from './actors/outdoors'
+import { buildGrass, buildLandscape, buildLeaves, buildYard } from './actors/outdoors'
 import { pestGeometry, pestMaterial } from './actors/pests'
 import { Swarm, swarmSpecs } from './actors/swarm'
 import { Technician, type PoseName } from './actors/Technician'
@@ -172,6 +172,9 @@ export class MissionWorld {
     addParts(this.root, buildLandscape(compact))
     addParts(this.yard, buildYard(compact))
     this.root.add(this.yard)
+    const leaves = buildLeaves(compact, shadows)
+    this.root.add(leaves.trees)
+    this.yard.add(leaves.hedge)
     this.grass = buildGrass(compact ? 2200 : 9000, compact ? 700 : 1900, shadows)
     this.root.add(this.grass)
 
@@ -333,7 +336,10 @@ export class MissionWorld {
     this.look.set(this.cam[3], this.cam[4], this.cam[5])
     PORTRAIT.sample(s, this.portraitV)
     const pv = this.portraitV
-    if (portrait) this.look.add(this.a.set(pv[1], pv[2], pv[3]))
+    if (portrait) {
+      this.look.add(this.a.set(pv[1], pv[2], pv[3]))
+      camera.position.y += pv[5]
+    }
     camera.lookAt(this.look)
     const wide = (2 * Math.atan(Math.tan((pv[0] * Math.PI) / 180) / aspect) * 180) / Math.PI
     const fov = portrait ? Math.min(74, wide) : aspect < 1.4 ? 48 : 42
@@ -343,7 +349,7 @@ export class MissionWorld {
     camera.fov = fov
     // Мястото на текста: вляво на широк екран, горе на телефон — действието се измества встрани от него.
     const travel = 1 - smooth(0.22, 0.42, Math.abs(t - Math.round(t)))
-    const shift = travel * (portrait ? 0 : aspect < 1.4 ? 0.18 : 0.205)
+    const shift = travel * (portrait ? 0 : aspect < 1.4 ? 0.2 : 0.215)
     // Портрет: погледът пада в свободната от текст ивица.
     const lift = portrait ? (0.5 - mix(free[0], free[1], pv[4])) * travel : 0
     camera.setViewOffset(width, height, -shift * width, lift * height, width, height)
@@ -429,7 +435,7 @@ export class MissionWorld {
     const lightTip = this.inspector.tech.tip.getWorldPosition(this.a)
     this.flash.position.copy(lightTip)
     this.flash.target.position.copy(this.target)
-    this.flash.intensity = working * 26
+    this.flash.intensity = working * 13
     this.beam.visible = working > 0.01
     if (this.beam.visible) {
       this.beam.position.copy(lightTip)
@@ -473,7 +479,7 @@ export class MissionWorld {
     const lower = smooth(0.84, 0.95, t)
     const [x, , z] = STATIONS[0].at
     first.root.visible = t > 0.78 && t < 1.8
-    first.root.position.set(x - (1 - lower) * 0.2, (1 - lower) * 0.42, z)
+    first.root.position.set(x + (1 - lower) * 0.16, (1 - lower) * 0.42, z - (1 - lower) * 0.16)
     first.update(1 - smooth(0.99, 1.07, t), clamp01((t - 1.08) / 0.09))
     others.forEach((station) => {
       station.root.visible = t < 1.8
@@ -513,9 +519,9 @@ export class MissionWorld {
 
     this.ring.position.copy(this.target.set(...sc.spot))
     this.ring.quaternion.copy(camera.quaternion)
-    const base = sc.pest === 'mouse' ? 0.55 : sc.pest === 'roach' ? 0.6 : 0.38
+    const base = sc.pest === 'mouse' ? 0.5 : sc.pest === 'roach' ? 0.6 : 0.38
     this.ring.scale.setScalar(base * (1.25 - 0.25 * grow) * (1 + Math.sin(time * 2.4) * 0.02))
     const fade = grow * (1 - smooth(0.12, 0.26, t - sc.stop))
-    ;(this.ring.material as THREE.MeshBasicMaterial).opacity = 0.75 * fade
+    ;(this.ring.material as THREE.MeshBasicMaterial).opacity = 0.6 * fade
   }
 }

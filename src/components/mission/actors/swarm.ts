@@ -146,8 +146,8 @@ export function swarmSpecs(farm: number, block: number, home: number, hedge: Vec
       ),
       refuge: [3.4, 0.01, block - 5.1],
     },
-    bedbug: { kind: 'bedbug', count: n(8), size: 0.165, place: onPlane([2.88, 0.553, home + 0.62], [0, 0, 1], [1, 0, 0], 0.52, 0.17, 0.25), refuge: [2.6, 0.42, home + 0.1] },
-    flea: { kind: 'flea', count: n(8), size: 0.18, place: jumping([-2.2, 0.035, home - 2.35], 0.72), refuge: [-3.3, 0.03, home - 2.8] },
+    bedbug: { kind: 'bedbug', count: n(8), size: 0.2, place: onPlane([2.88, 0.553, home + 0.62], [0, 0, 1], [1, 0, 0], 0.52, 0.17, 0.25), refuge: [2.6, 0.42, home + 0.1] },
+    flea: { kind: 'flea', count: n(8), size: 0.215, place: jumping([-2.2, 0.035, home - 2.35], 0.72), refuge: [-3.3, 0.03, home - 2.8] },
     tick: { kind: 'tick', count: TICK_LEAVES.length, size: 0.17, place: questing(TICK_LEAVES.map(({ tip, up, heading }) => ({ at: [hedge[0] + tip[0], tip[1], hedge[2] + tip[2]], up, heading }))), refuge: [hedge[0] + 0.6, 0, hedge[2]] },
   }
 }

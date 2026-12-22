@@ -234,11 +234,24 @@ const BUILD: Record<PestKind, Model> = {
   },
 }
 
+const TINT: Record<PestKind, [number, number, number]> = {
+  mouse: [0.92, 0.92, 0.94],
+  roach: [0.52, 0.5, 0.6],
+  ant: [0.8, 0.8, 0.9],
+  bedbug: [0.58, 0.5, 0.55],
+  flea: [0.46, 0.48, 0.6],
+  tick: [0.62, 0.62, 0.72],
+}
+
 export function pestGeometry(kind: PestKind): THREE.BufferGeometry {
   const { shells, parts } = BUILD[kind]
   const list = [...shells(), ...buildParts(parts).map((p) => p.geometry)]
   const geometry = mergeGeometries(list, false)
   list.forEach((g) => g.dispose())
+  // Насищането на слънчевата светлина избива в оранжево — истинските насекоми са по-тъмни и кафяви.
+  const [r, g, b] = TINT[kind]
+  const color = geometry.getAttribute('color')
+  for (let i = 0; i < color.count; i += 1) color.setXYZ(i, color.getX(i) * r, color.getY(i) * g, color.getZ(i) * b)
   return geometry
 }
 

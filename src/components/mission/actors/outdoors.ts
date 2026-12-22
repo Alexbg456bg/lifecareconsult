@@ -5,8 +5,8 @@ import { HEDGE } from '../journey'
 import { TICK_LEAVES } from './swarm'
 
 /** Мека „възглавница“ от листа: гладки нормали с леко накъсване, вместо ръбести стени. */
-function foliage(radius: number, seed: number) {
-  const g = new THREE.IcosahedronGeometry(1, 3)
+function foliage(radius: number, seed: number, detail = 3) {
+  const g = new THREE.IcosahedronGeometry(1, detail)
   const p = g.getAttribute('position')
   const n = new THREE.BufferAttribute(new Float32Array(p.count * 3), 3)
   const v = new THREE.Vector3()
@@ -53,18 +53,72 @@ function broadLeaf(b: SceneBuilder, root: Vec3, tip: Vec3, width: number, color:
   b.add(g, { at: [HEDGE[0], 0, HEDGE[2]], color, surface: 'matte', ao: 0.45 })
 }
 
+/** Къде са короните и живият плет — по повърхността им после се слагат листата. */
+type Crown = { x: number; y: number; z: number; r: number; color: THREE.Color; hedge: boolean }
+const crowns: Crown[] = []
+
+/** Листа по короните: силуетът става пухкав и жив, а не топчест. Два InstancedMesh-а (улица и двор). */
+export function buildLeaves(compact: boolean, shadows: boolean): { trees: THREE.InstancedMesh; hedge: THREE.InstancedMesh } {
+  const random = seededRandom(23)
+  const leaf = new THREE.BufferGeometry()
+  leaf.setAttribute('position', new THREE.Float32BufferAttribute([0, -0.5, 0, 0.27, 0, 0.06, 0, 0.55, 0, -0.27, 0, 0.06], 3))
+  leaf.setAttribute('normal', new THREE.Float32BufferAttribute([0, 0, 1, 0.3, 0, 0.95, 0, 0, 1, -0.3, 0, 0.95], 3))
+  leaf.setIndex([0, 1, 2, 0, 2, 3])
+  const material = new THREE.MeshStandardMaterial({ roughness: 0.75, side: THREE.DoubleSide })
+  const m = new THREE.Matrix4()
+  const q = new THREE.Quaternion()
+  const tilt = new THREE.Quaternion()
+  const e = new THREE.Euler()
+  const n = new THREE.Vector3()
+  const p = new THREE.Vector3()
+  const front = new THREE.Vector3(0, 0, 1)
+  const c = new THREE.Color()
+  const make = (list: Crown[], total: number, size: number) => {
+    const mesh = new THREE.InstancedMesh(leaf, material, total)
+    const area = list.reduce((sum, k) => sum + k.r * k.r, 0)
+    let i = 0
+    list.forEach((k, at) => {
+      const count = at === list.length - 1 ? total - i : Math.min(total - i, Math.round((total * k.r * k.r) / area))
+      for (let j = 0; j < count; j += 1, i += 1) {
+        n.set(random() - 0.5, random() * 1.25 - 0.45, random() - 0.5).normalize()
+        const out = k.r * (0.93 + random() * 0.16)
+        p.set(k.x + n.x * out, k.y + n.y * out * 0.88, k.z + n.z * out)
+        q.setFromUnitVectors(front, n).multiply(tilt.setFromEuler(e.set((random() - 0.5) * 1.1, (random() - 0.5) * 1.1, random() * 6.3)))
+        const s = size * (0.7 + random() * 0.65)
+        mesh.setMatrixAt(i, m.compose(p, q, new THREE.Vector3(s, s, s)))
+        // Горните листа са на слънце, долните в сянка.
+        c.copy(k.color).multiplyScalar(0.78 + (n.y + 0.4) * 0.42 + random() * 0.22)
+        mesh.setColorAt(i, c)
+      }
+    })
+    mesh.castShadow = false
+    mesh.receiveShadow = shadows
+    mesh.frustumCulled = false
+    return mesh
+  }
+  const result = {
+    trees: make(crowns.filter((k) => !k.hedge), compact ? 5200 : 17000, compact ? 0.46 : 0.34),
+    hedge: make(crowns.filter((k) => k.hedge), compact ? 1500 : 5200, compact ? 0.17 : 0.13),
+  }
+  crowns.length = 0
+  return result
+}
+
 /** Улицата, хълмовете, дърветата и дворът на финала. */
 
 function tree(b: SceneBuilder, at: Vec3, h: number, tint: string, random: () => number, blobs: number) {
-  b.group(at, [0, random() * 6, 0], () => {
+  const turn = random() * 6
+  b.group(at, [0, turn, 0], () => {
     b.tube([[0, -0.1, 0], [0.06, h * 0.25, 0.03], [-0.03, h * 0.5, 0], [0.05, h * 0.72, 0.04]], h * 0.028, { color: '#4a3527', surface: 'wood', radial: 7, segments: 10, ao: 0.3 })
     for (let i = 0; i < blobs; i += 1) {
       const a = random() * Math.PI * 2
       const k = i / blobs
       const r = h * 0.2 * (1 - k * 0.45) * random() ** 0.5
-      const g = foliage(h * (0.21 - k * 0.055) * (0.8 + random() * 0.4), i * 3.1)
+      const radius = h * (0.21 - k * 0.055) * (0.8 + random() * 0.4)
+      const g = foliage(radius, i * 3.1)
       const c = new THREE.Color(tint).offsetHSL((random() - 0.5) * 0.03, 0, (random() - 0.5) * 0.05)
       b.add(g, { at: [Math.cos(a) * r, h * (0.56 + k * 0.4), Math.sin(a) * r], color: `#${c.getHexString()}`, surface: 'matte', ao: 0.5 })
+      crowns.push({ x: at[0] + Math.cos(a - turn) * r, y: at[1] + h * (0.56 + k * 0.4), z: at[2] + Math.sin(a - turn) * r, r: radius, color: c, hedge: false })
     }
   })
 }
@@ -85,6 +139,19 @@ export function buildLandscape(compact: boolean): BuiltPart[] {
         const r = 92 + ring * 26
         b.sphere(1, { at: [Math.cos(a) * r, -5, -40 + Math.sin(a) * r], rot: [0, -a + Math.PI / 2, 0], scale: [44 + random() * 18, 9 + ring * 8 + random() * 5, 15], color: ring ? '#8fa9b4' : '#6f8f6a', segments: 30, ao: 0 })
       }
+    // Далечна горичка: разчупва голите хълмове и дава дълбочина
+    for (let i = 0; i < (compact ? 24 : 58); i += 1) {
+      const a = random() * Math.PI * 2
+      const r = 44 + random() * 34
+      const x = Math.cos(a) * r
+      const z = -40 + Math.sin(a) * (r + 22)
+      if (Math.abs(x) < 15) continue
+      const h = 3.4 + random() * 3
+      const color = ['#6b9668', '#7da26a', '#5f8b66'][i % 3]
+      b.cylinder(0.12, 0.2, h * 0.5, { at: [x, -0.1, z], segments: 6, color: '#6b5a4a' })
+      for (let k = 0; k < (compact ? 2 : 3); k += 1)
+        b.add(foliage(h * (0.3 - k * 0.045), i * 1.7 + k, 2), { at: [x + (random() - 0.5) * h * 0.32, h * (0.5 + k * 0.2), z + (random() - 0.5) * h * 0.3], color, ao: 0.45 })
+    }
     // Дървета покрай улицата
     const spots: Vec3[] = [
       [-9, 0, -2], [-12, 0, -9], [11.5, 0, -10], [13, 0, 1], [-10.5, 0, -17], [10.5, 0, -19.5], [-8.6, 0, -33.5], [8.8, 0, -34], [-9.5, 0, -44], [10, 0, -50],
@@ -114,8 +181,11 @@ export function buildYard(compact: boolean): BuiltPart[] {
       b.box(1.1 + random() * 0.2, 0.05, 0.72, { at: [(random() - 0.5) * 0.25, -0.02, -74.2 - i * 0.98], rot: [0, (random() - 0.5) * 0.14, 0], round: 0.02, color: i % 2 ? '#b3a798' : '#a69a8b', surface: 'concrete' })
     // Жив плет зад високата трева
     for (let i = 0; i < (compact ? 7 : 13); i += 1) {
-      const g = foliage(0.66 + random() * 0.22, i * 2.3)
-      b.add(g, { at: [HEDGE[0] + 1.35 + random() * 0.3, 0.55, -76.6 - i * (compact ? 1.45 : 0.78)], color: i % 2 ? '#4f7d35' : '#5d8c3c', ao: 0.55 })
+      const radius = 0.66 + random() * 0.22
+      const at: Vec3 = [HEDGE[0] + 1.35 + random() * 0.3, 0.55, -76.6 - i * (compact ? 1.45 : 0.78)]
+      const color = i % 2 ? '#4f7d35' : '#5d8c3c'
+      b.add(foliage(radius, i * 2.3), { at, color, ao: 0.55 })
+      crowns.push({ x: at[0], y: at[1], z: at[2], r: radius, color: new THREE.Color(color), hedge: true })
     }
     // Широките листа, на чиито върхове чакат кърлежите
     for (const { root, tip } of TICK_LEAVES) broadLeaf(b, root, tip, 0.2, '#8fb04a')
