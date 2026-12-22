@@ -85,6 +85,8 @@ export function MissionJourney({ intro, finale }: { intro: ReactNode; finale: Re
     const copies = sections.map((section) => section.querySelector<HTMLElement>('.mission__copy')).filter((copy) => copy !== null)
     const line = root.querySelector<HTMLElement>('.mission__route-line')
     const shown: number[] = []
+    const flowing: Array<{ top: number; height: number }> = []
+    let barShare = 0
 
     const update = () => {
       const anchors = anchorsRef.current
@@ -97,6 +99,8 @@ export function MissionJourney({ intro, finale }: { intro: ReactNode; finale: Re
         t = i + (y - anchors[i]) / Math.max(1, anchors[i + 1] - anchors[i])
       }
       storyRef.current = t
+      const flow = flowing[Math.round(t)]
+      if (flow) freeRef.current[Math.round(t)][0] = Math.min(0.8, Math.max(barShare, (flow.height - y + flow.top) / window.innerHeight))
       // Пишем направо opacity/transform на нужните слоеве. CSS променлива върху общия контейнер
       // би карала браузъра да преизчислява целия текст на всеки кадър от скрола.
       copies.forEach((copy, i) => {
@@ -122,6 +126,8 @@ export function MissionJourney({ intro, finale }: { intro: ReactNode; finale: Re
         return view && getComputedStyle(view).position === 'sticky' ? top + range : top
       })
       const bar = document.querySelector('.topbar')?.getBoundingClientRect().height ?? 72
+      barShare = bar / vh
+      flowing.length = 0
       freeRef.current = sections.map((section, i) => {
         const view = section.querySelector<HTMLElement>('.mission__view')
         const copy = section.querySelector<HTMLElement>('.mission__copy')
@@ -130,10 +136,10 @@ export function MissionJourney({ intro, finale }: { intro: ReactNode; finale: Re
         // Широк екран: текстът е встрани, свободна е цялата височина под горната лента.
         if (style.alignItems !== 'start') return [bar / vh, 1]
         if (i === sections.length - 1) return [bar / vh, parseFloat(style.paddingTop) / vh]
-        // Нисък телефон: плочата не е залепена и при спирката вече се е вдигнала наполовина.
-        const gone = style.position === 'sticky' || i === 0 ? 0 : Math.max(0, section.offsetHeight - vh) / 2
+        // Нисък телефон: плочата не е залепена — долният ѝ край се следи при скрола (update).
+        if (style.position === 'relative') flowing[i] = { top: section.getBoundingClientRect().top + window.scrollY, height: copy.offsetHeight }
         // Сцената е между долния край на плочата с текста и маршрута.
-        return [Math.max(bar, Math.min(0.72 * vh, copy.offsetHeight - gone)) / vh, 1 - (parseFloat(style.paddingBottom) - 8) / vh]
+        return [Math.min(0.72, copy.offsetHeight / vh), 1 - (parseFloat(style.paddingBottom) - 8) / vh]
       })
       update()
     }

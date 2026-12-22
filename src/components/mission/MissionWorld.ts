@@ -351,7 +351,7 @@ export class MissionWorld {
     const travel = 1 - smooth(0.22, 0.42, Math.abs(t - Math.round(t)))
     const shift = travel * (portrait ? 0 : aspect < 1.4 ? 0.2 : 0.215)
     // Портрет: погледът пада в свободната от текст ивица.
-    const lift = portrait ? (0.5 - mix(free[0], free[1], pv[4])) * travel : 0
+    const lift = portrait ? (0.5 - (free[0] + free[1]) / 2 - (pv[4] - 0.5) * Math.min(0.34, free[1] - free[0])) * travel : 0
     camera.setViewOffset(width, height, -shift * width, lift * height, width, height)
     camera.updateMatrixWorld()
 
